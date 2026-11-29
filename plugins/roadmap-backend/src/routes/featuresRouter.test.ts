@@ -270,6 +270,35 @@ describe('featuresRouter', () => {
       expect(body.capabilities?.includeBeyondRetentionQuery).toBe(true);
     });
 
+    it('returns the default page title and subtitle', async () => {
+      ({ server, baseUrl } = await startServer(createApp()));
+
+      const response = await fetch(`${baseUrl}/board-config`);
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      expect(body.title).toBe('Public Roadmap');
+      expect(body.subtitle).toBe('Shape the Future with Us');
+    });
+
+    it('returns the configured page title and subtitle', async () => {
+      const cfg = new ConfigReader({
+        roadmap: {
+          page: { title: 'Public Requests', subtitle: 'Help us prioritize' },
+        },
+      });
+      ({ server, baseUrl } = await startServer(
+        createApp({
+          boardConfigResponse: getBoardConfigResponse(cfg, 'database'),
+        }),
+      ));
+
+      const response = await fetch(`${baseUrl}/board-config`);
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      expect(body.title).toBe('Public Requests');
+      expect(body.subtitle).toBe('Help us prioritize');
+    });
+
     it('returns GitLab capabilities (extensions off)', async () => {
       const cfg = new ConfigReader({
         roadmap: { adminUsers: ['user:default/admin'] },
