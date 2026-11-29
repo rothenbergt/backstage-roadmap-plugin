@@ -1,5 +1,7 @@
 import { Config } from '@backstage/config';
 import {
+  DEFAULT_ROADMAP_PAGE_SUBTITLE,
+  DEFAULT_ROADMAP_PAGE_TITLE,
   FeatureStatus,
   RoadmapBoardColumnResolved,
   RoadmapRetentionAnchor,
@@ -103,7 +105,11 @@ export function getBoardConfigResponse(
   config: Config,
   datasource: DatasourceType,
 ): RoadmapBoardConfigResponse {
+  const page = config.getOptionalConfig('roadmap.page');
   return {
+    title: page?.getOptionalString('title') ?? DEFAULT_ROADMAP_PAGE_TITLE,
+    subtitle:
+      page?.getOptionalString('subtitle') ?? DEFAULT_ROADMAP_PAGE_SUBTITLE,
     columns: getMergedBoardColumns(config),
     capabilities: getRoadmapUiCapabilities(datasource),
   };

@@ -13,6 +13,22 @@ export interface Config {
     adminUsers?: string[];
 
     /**
+     * Roadmap page header text.
+     */
+    page?: {
+      /**
+       * Title shown in the roadmap page header. Defaults to "Public Roadmap".
+       */
+      title?: string;
+
+      /**
+       * Subtitle shown below the title. Defaults to
+       * "Shape the Future with Us".
+       */
+      subtitle?: string;
+    };
+
+    /**
      * GitLab datasource connection details. Required when source is 'gitlab'.
      */
     gitlab?: {

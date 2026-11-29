@@ -49,4 +49,33 @@ describe('boardConfig', () => {
     expect(res.columns.length).toBeGreaterThan(0);
     expect(res.capabilities.adminReorder).toBe(true);
   });
+
+  it('defaults the page title and subtitle', () => {
+    const res = getBoardConfigResponse(new ConfigReader({}), 'database');
+    expect(res.title).toBe('Public Roadmap');
+    expect(res.subtitle).toBe('Shape the Future with Us');
+  });
+
+  it('customizes the page title and subtitle', () => {
+    const config = new ConfigReader({
+      roadmap: {
+        page: {
+          title: 'Public Requests',
+          subtitle: 'Help prioritize what we build',
+        },
+      },
+    });
+    const res = getBoardConfigResponse(config, 'database');
+    expect(res.title).toBe('Public Requests');
+    expect(res.subtitle).toBe('Help prioritize what we build');
+  });
+
+  it('keeps the default subtitle when only the page title is set', () => {
+    const config = new ConfigReader({
+      roadmap: { page: { title: 'Public Requests' } },
+    });
+    const res = getBoardConfigResponse(config, 'database');
+    expect(res.title).toBe('Public Requests');
+    expect(res.subtitle).toBe('Shape the Future with Us');
+  });
 });
