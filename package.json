@@ -57,8 +57,7 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "jwa@npm:^1.4.1": "1.4.2",
-    "jwa@npm:^2.0.0": "2.0.1",
-    "@yarnpkg/core": "4.9.1"
+    "jwa@npm:^2.0.0": "2.0.1"
   },
   "prettier": "@spotify/prettier-config",
   "lint-staged": {
