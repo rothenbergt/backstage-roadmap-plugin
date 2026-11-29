@@ -1,5 +1,13 @@
 # @rothenbergt/backstage-plugin-roadmap
 
+## 2.4.1
+
+### Patch Changes
+
+- 53739a7: Upgraded Backstage dependencies from the 1.52.1 release line to 1.55.3. No plugin API changes; the new frontend system extensions (`PageBlueprint`, `ApiBlueprint`, `SearchResultListItemBlueprint`) and the backend `config.d.ts` schemas were checked against the 1.53–1.55 breaking changes, including the stricter config loader and `@backstage/plugin-catalog-backend` 4.0.
+- Updated dependencies [53739a7]
+  - @rothenbergt/backstage-plugin-roadmap-common@1.1.1
+
 ## 2.4.0
 
 ### Minor Changes
