@@ -29,6 +29,8 @@ import {
 } from '@material-ui/core';
 import { makeStyles, useTheme } from '@material-ui/core/styles';
 import {
+  DEFAULT_ROADMAP_PAGE_SUBTITLE,
+  DEFAULT_ROADMAP_PAGE_TITLE,
   Feature,
   FeatureStatus,
   RoadmapBoardColumnResolved,
@@ -36,6 +38,10 @@ import {
 import IconButton from '@material-ui/core/IconButton';
 import KeyboardArrowUpIcon from '@material-ui/icons/KeyboardArrowUp';
 import KeyboardArrowDownIcon from '@material-ui/icons/KeyboardArrowDown';
+
+// Shown in the header while the board config loads. A non-breaking space
+// keeps the header at full height without flashing the default title.
+const HEADER_PLACEHOLDER = ' ';
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -253,14 +259,16 @@ export const RoadmapBoard = () => {
     );
   };
 
+  // A backend older than these fields omits them, so always fall back.
+  const pageTitle = boardConfig?.title ?? DEFAULT_ROADMAP_PAGE_TITLE;
+  const pageSubtitle = boardConfig?.subtitle ?? DEFAULT_ROADMAP_PAGE_SUBTITLE;
+
   if (configLoading || featuresLoading) {
     return (
       <Page themeId="tool">
         <Header
-          title={boardConfig?.title ?? 'Public Roadmap'}
-          subtitle={
-            boardConfig?.description ?? 'Shape the Future with Us'
-          }
+          title={boardConfig ? pageTitle : HEADER_PLACEHOLDER}
+          subtitle={boardConfig ? pageSubtitle : HEADER_PLACEHOLDER}
         />
         <Content className={classes.root}>
           <div className={classes.boardContainer}>
@@ -304,10 +312,7 @@ export const RoadmapBoard = () => {
 
   return (
     <Page themeId="tool">
-      <Header
-        title={boardConfig.title}
-        subtitle={boardConfig.description}
-      />
+      <Header title={pageTitle} subtitle={pageSubtitle} />
       <Content className={classes.root}>
         <ContentHeader title="">
           <Box className={classes.contentHeaderActions}>

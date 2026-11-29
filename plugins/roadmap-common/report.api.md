@@ -28,6 +28,12 @@ interface Comment_2 {
 }
 export { Comment_2 as Comment };
 
+// @public
+export const DEFAULT_ROADMAP_PAGE_SUBTITLE = 'Shape the Future with Us';
+
+// @public
+export const DEFAULT_ROADMAP_PAGE_TITLE = 'Public Roadmap';
+
 // @public (undocumented)
 export const EVENTS_ACTION_CHANGE_FEATURE_STATUS = 'change_feature_status';
 
@@ -122,10 +128,8 @@ export interface RoadmapBoardConfigResponse {
   capabilities: RoadmapUiCapabilities;
   // (undocumented)
   columns: RoadmapBoardColumnResolved[];
-  // (undocumented)
-  description: string;
-  // (undocumented)
-  title: string;
+  subtitle?: string;
+  title?: string;
 }
 
 // @public

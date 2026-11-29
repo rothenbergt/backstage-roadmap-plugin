@@ -102,8 +102,10 @@ Optional `roadmap.columns` merges with built-in defaults. Each entry may set:
 - `visible`: When `false`, features in that status are omitted from list endpoints (default board keeps **In Progress** hidden).
 - `retentionDays` / `retentionAnchor` (`created` | `updated`): **Database** list filtering only; default list excludes older items; `includeBeyondRetention=true` opts in to the full set (still respecting hidden columns).
 
-The page header is configurable with `roadmap.title` and
-`roadmap.description`.
+Optional `roadmap.page` sets the page header text returned by `GET /features/board-config`:
+
+- `title`: Page header title (default `Public Roadmap`).
+- `subtitle`: Text shown below the title (default `Shape the Future with Us`).
 
 ### GitLab datasource freeze
 

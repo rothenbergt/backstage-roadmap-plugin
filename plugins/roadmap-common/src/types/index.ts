@@ -127,13 +127,37 @@ export interface RoadmapUiCapabilities {
 }
 
 /**
+ * Roadmap page header title used when `roadmap.page.title` is not set.
+ *
+ * @public
+ */
+export const DEFAULT_ROADMAP_PAGE_TITLE = 'Public Roadmap';
+
+/**
+ * Roadmap page header subtitle used when `roadmap.page.subtitle` is not set.
+ *
+ * @public
+ */
+export const DEFAULT_ROADMAP_PAGE_SUBTITLE = 'Shape the Future with Us';
+
+/**
  * Response for GET /features/board-config.
  *
  * @public
  */
 export interface RoadmapBoardConfigResponse {
-  title: string;
-  description: string;
+  /**
+   * Page header title from `roadmap.page.title`. Optional because backends
+   * older than this field do not send it; fall back to
+   * {@link DEFAULT_ROADMAP_PAGE_TITLE}.
+   */
+  title?: string;
+  /**
+   * Page header subtitle from `roadmap.page.subtitle`. Optional because
+   * backends older than this field do not send it; fall back to
+   * {@link DEFAULT_ROADMAP_PAGE_SUBTITLE}.
+   */
+  subtitle?: string;
   columns: RoadmapBoardColumnResolved[];
   capabilities: RoadmapUiCapabilities;
 }

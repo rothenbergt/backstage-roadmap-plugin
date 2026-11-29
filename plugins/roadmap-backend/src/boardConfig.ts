@@ -1,5 +1,7 @@
 import { Config } from '@backstage/config';
 import {
+  DEFAULT_ROADMAP_PAGE_SUBTITLE,
+  DEFAULT_ROADMAP_PAGE_TITLE,
   FeatureStatus,
   RoadmapBoardColumnResolved,
   RoadmapRetentionAnchor,
@@ -9,8 +11,6 @@ import {
 import { DatasourceType } from './types';
 
 const ALL_STATUSES = Object.values(FeatureStatus);
-export const DEFAULT_ROADMAP_TITLE = 'Public Roadmap';
-export const DEFAULT_ROADMAP_DESCRIPTION = 'Shape the Future with Us';
 
 function defaultTitle(status: FeatureStatus): string {
   return status;
@@ -105,13 +105,11 @@ export function getBoardConfigResponse(
   config: Config,
   datasource: DatasourceType,
 ): RoadmapBoardConfigResponse {
-  const roadmap = config.getOptionalConfig('roadmap');
-  const description =
-    roadmap?.getOptionalString('description') ??
-    DEFAULT_ROADMAP_DESCRIPTION;
+  const page = config.getOptionalConfig('roadmap.page');
   return {
-    title: roadmap?.getOptionalString('title') ?? DEFAULT_ROADMAP_TITLE,
-    description,
+    title: page?.getOptionalString('title') ?? DEFAULT_ROADMAP_PAGE_TITLE,
+    subtitle:
+      page?.getOptionalString('subtitle') ?? DEFAULT_ROADMAP_PAGE_SUBTITLE,
     columns: getMergedBoardColumns(config),
     capabilities: getRoadmapUiCapabilities(datasource),
   };

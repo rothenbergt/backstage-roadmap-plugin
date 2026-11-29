@@ -203,18 +203,20 @@ events.subscribe({
 });
 ```
 
-### Board columns (labels and visibility)
+### Page title and subtitle
 
-### Page title and description
-
-Set `roadmap.title` and `roadmap.description` to customize the page header:
+Optional `roadmap.page` in `app-config.yaml` sets the text in the roadmap page header. Omit either key to use its default, shown here. An empty string (`''`) causes the roadmap backend plugin to fail initialization.
 
 ```yaml
 roadmap:
-  title: Public Roadmap
-  description: Shape the Future with Us
+  page:
+    title: Public Roadmap
+    subtitle: Shape the Future with Us
 ```
 
+Like the board columns below, the backend reads these and serves them to the UI via `GET /features/board-config`.
+
+### Board columns (labels and visibility)
 
 Optional `roadmap.columns` in `app-config.yaml` customizes each status column on the roadmap board. The backend merges your entries with built-in defaults and exposes the resolved layout to the UI via `GET /features/board-config` (so the browser does not parse this YAML itself).
 
