@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { useComments, useAddComment, useDeleteComment } from '../../hooks';
 import { formatDateUTC } from './dateUtils';
 import {
@@ -16,15 +16,32 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  ListItem,
+  ListItemAvatar,
+  ListItemText,
+  Popper,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import { MarkdownContent, Progress } from '@backstage/core-components';
 import { parseEntityRef } from '@backstage/catalog-model';
 import { useApi } from '@backstage/core-plugin-api';
 import { toastApiRef } from '@backstage/frontend-plugin-api';
-import { EntityRefLink } from '@backstage/plugin-catalog-react';
+import { catalogApiRef, EntityRefLink } from '@backstage/plugin-catalog-react';
 import SendIcon from '@material-ui/icons/Send';
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
+
+type CatalogUser = {
+  name: string;
+  namespace: string;
+  displayName: string;
+  picture?: string;
+};
+
+type MentionMatch = {
+  start: number;
+  end: number;
+  query: string;
+};
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -107,6 +124,11 @@ const useStyles = makeStyles(theme => ({
     color: theme.palette.text.secondary,
     marginLeft: theme.spacing(1),
   },
+  mentionList: {
+    maxHeight: 280,
+    overflowY: 'auto',
+    minWidth: 240,
+  },
 }));
 
 type CommentSectionProps = {
@@ -121,6 +143,7 @@ export const CommentSection = ({
 }: CommentSectionProps) => {
   const classes = useStyles();
   const toastApi = useApi(toastApiRef);
+  const catalogApi = useApi(catalogApiRef);
   const { data: comments, isLoading, error } = useComments(featureId);
   const {
     mutate: addComment,
@@ -135,6 +158,13 @@ export const CommentSection = ({
   } = useDeleteComment(featureId);
   const [commentText, setCommentText] = useState('');
   const [textError, setTextError] = useState('');
+  const [mentionMatch, setMentionMatch] = useState<MentionMatch | null>(null);
+  const [catalogUsers, setCatalogUsers] = useState<CatalogUser[]>();
+  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
+  const [userLookupError, setUserLookupError] = useState<Error>();
+  const [highlightedUserIndex, setHighlightedUserIndex] = useState(0);
+  const commentInputRef = useRef<HTMLTextAreaElement>(null);
+  const usersRequest = useRef<Promise<CatalogUser[]> | null>(null);
   const [deleteDialogCommentId, setDeleteDialogCommentId] = useState<
     string | null
   >(null);
@@ -186,11 +216,157 @@ export const CommentSection = ({
     const newText = event.target.value;
     if (newText.length <= maxCommentLength) {
       setCommentText(newText);
+      setHighlightedUserIndex(0);
+
+      const cursor = event.target.selectionStart ?? newText.length;
+      const beforeCursor = newText.slice(0, cursor);
+      const match = /(?:^|[\s([{])@([^@\n]*)$/.exec(beforeCursor);
+      setMentionMatch(
+        match
+          ? {
+              start: cursor - match[1].length - 1,
+              end: cursor,
+              query: match[1],
+            }
+          : null,
+      );
 
       // Clear error when typing
       if (textError) {
         setTextError('');
       }
+    }
+  };
+
+  useEffect(() => {
+    if (!mentionMatch || catalogUsers || usersRequest.current) {
+      return;
+    }
+
+    setIsLoadingUsers(true);
+    setUserLookupError(undefined);
+    const request = catalogApi
+      .getEntities({
+        filter: { kind: 'User' },
+        fields: [
+          'metadata.name',
+          'metadata.namespace',
+          'metadata.title',
+          'spec.profile.displayName',
+          'spec.profile.picture',
+        ],
+      })
+      .then(({ items }) =>
+        items.map(entity => {
+          const profile = entity.spec?.profile;
+          const displayName =
+            typeof profile?.displayName === 'string'
+              ? profile.displayName
+              : entity.metadata.title || entity.metadata.name;
+
+          return {
+            name: entity.metadata.name,
+            namespace: entity.metadata.namespace || 'default',
+            displayName,
+            picture:
+              typeof profile?.picture === 'string'
+                ? profile.picture
+                : undefined,
+          };
+        }),
+      );
+    usersRequest.current = request;
+    request
+      .then(
+        users => setCatalogUsers(users),
+        error => {
+          setUserLookupError(
+            error instanceof Error ? error : new Error(String(error)),
+          );
+          usersRequest.current = null;
+        },
+      )
+      .finally(() => setIsLoadingUsers(false));
+  }, [catalogApi, catalogUsers, mentionMatch]);
+
+  const matchingUsers = useMemo(() => {
+    if (!mentionMatch || !catalogUsers) {
+      return [];
+    }
+
+    const query = mentionMatch.query.trim().toLocaleLowerCase();
+    return catalogUsers
+      .filter(
+        user =>
+          !query ||
+          user.name.toLocaleLowerCase().includes(query) ||
+          user.displayName.toLocaleLowerCase().includes(query),
+      )
+      .slice(0, 8);
+  }, [catalogUsers, mentionMatch]);
+
+  const insertMention = (user: CatalogUser) => {
+    if (!mentionMatch) {
+      return;
+    }
+
+    const namespacePath =
+      user.namespace === 'default'
+        ? ''
+        : `${encodeURIComponent(user.namespace)}/`;
+    const userPath = `/catalog/${namespacePath}user/${encodeURIComponent(
+      user.name,
+    )}`;
+    const label = user.displayName
+      .replace(/[\r\n]/g, ' ')
+      .replace(/([\\[\]])/g, '\\$1');
+    const mention = `[${label}](${userPath})`;
+    const suffix = commentText.slice(mentionMatch.end);
+    const nextText =
+      commentText.slice(0, mentionMatch.start) +
+      mention +
+      (suffix ? '' : ' ') +
+      suffix;
+
+    if (nextText.length > maxCommentLength) {
+      setTextError(
+        `Comment is too long (maximum ${maxCommentLength} characters)`,
+      );
+      return;
+    }
+
+    setCommentText(nextText);
+    setMentionMatch(null);
+    setTextError('');
+    const cursor =
+      commentText.slice(0, mentionMatch.start).length +
+      mention.length +
+      (suffix ? 0 : 1);
+    requestAnimationFrame(() => {
+      commentInputRef.current?.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const handleCommentKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+  ) => {
+    if (!mentionMatch) {
+      return;
+    }
+
+    if (event.key === 'ArrowDown' && matchingUsers.length > 0) {
+      event.preventDefault();
+      setHighlightedUserIndex(index => (index + 1) % matchingUsers.length);
+    } else if (event.key === 'ArrowUp' && matchingUsers.length > 0) {
+      event.preventDefault();
+      setHighlightedUserIndex(
+        index => (index - 1 + matchingUsers.length) % matchingUsers.length,
+      );
+    } else if (event.key === 'Enter' && matchingUsers[highlightedUserIndex]) {
+      event.preventDefault();
+      insertMention(matchingUsers[highlightedUserIndex]);
+    } else if (event.key === 'Escape') {
+      setMentionMatch(null);
     }
   };
 
@@ -341,11 +517,87 @@ export const CommentSection = ({
           minRows={3}
           value={commentText}
           onChange={handleChange}
+          onKeyDown={handleCommentKeyDown}
+          inputRef={commentInputRef}
+          inputProps={{
+            'aria-autocomplete': 'list',
+            'aria-controls': mentionMatch
+              ? 'comment-mention-options'
+              : undefined,
+            'aria-expanded': Boolean(mentionMatch),
+            'aria-activedescendant':
+              mentionMatch && matchingUsers[highlightedUserIndex]
+                ? `comment-mention-option-${highlightedUserIndex}`
+                : undefined,
+          }}
           error={!!textError}
           helperText={textError}
           disabled={isSubmitting}
-          placeholder="Share your thoughts or feedback..."
+          placeholder="Share your thoughts or type @ to mention a user..."
         />
+        <Popper
+          open={Boolean(mentionMatch)}
+          anchorEl={commentInputRef.current}
+          placement="bottom-start"
+          style={{
+            zIndex: 1300,
+            width: commentInputRef.current?.clientWidth,
+          }}
+        >
+          <Paper elevation={8}>
+            <List
+              id="comment-mention-options"
+              className={classes.mentionList}
+              role="listbox"
+              aria-label="User mentions"
+            >
+              {isLoadingUsers && (
+                <ListItem>
+                  <ListItemText primary="Loading users..." />
+                </ListItem>
+              )}
+              {userLookupError && (
+                <ListItem>
+                  <ListItemText
+                    primary="Unable to load users"
+                    secondary={userLookupError.message}
+                  />
+                </ListItem>
+              )}
+              {!isLoadingUsers &&
+                !userLookupError &&
+                matchingUsers.map((user, index) => (
+                  <ListItem
+                    key={`${user.namespace}/${user.name}`}
+                    id={`comment-mention-option-${index}`}
+                    button
+                    role="option"
+                    aria-selected={highlightedUserIndex === index}
+                    onMouseDown={event => event.preventDefault()}
+                    onClick={() => insertMention(user)}
+                  >
+                    <ListItemAvatar>
+                      <Avatar src={user.picture}>
+                        {getInitials(user.displayName)}
+                      </Avatar>
+                    </ListItemAvatar>
+                    <ListItemText
+                      primary={user.name}
+                      secondary={user.displayName}
+                    />
+                  </ListItem>
+                ))}
+              {!isLoadingUsers &&
+                !userLookupError &&
+                catalogUsers &&
+                matchingUsers.length === 0 && (
+                  <ListItem>
+                    <ListItemText primary="No matching users" />
+                  </ListItem>
+                )}
+            </List>
+          </Paper>
+        </Popper>
         <span className={classes.characterCounter}>
           {commentText.length}/{maxCommentLength}
         </span>
