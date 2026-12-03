@@ -1,0 +1,24 @@
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Two lines of the description at most, whatever markdown it holds */
+.description {
+  max-height: 2.4rem;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--bui-font-size-2);
+  line-height: 1.2rem;
+  color: var(--bui-fg-secondary);
+}
+
+.description :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.description :is(ul, ol) {
+  padding-left: var(--bui-space-4);
+}

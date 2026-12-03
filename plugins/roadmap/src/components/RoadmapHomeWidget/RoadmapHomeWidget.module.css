@@ -1,0 +1,33 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Fixed width so the dots line up in a column across rows */
+.status {
+  width: 92px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: var(--bui-space-2);
+  height: var(--bui-space-2);
+  border-radius: var(--bui-radius-full);
+  flex-shrink: 0;
+}
+
+.action {
+  margin-left: auto;
+}
+
+/* Same width for any count, so the titles line up */
+.vote {
+  min-width: var(--bui-space-14);
+}

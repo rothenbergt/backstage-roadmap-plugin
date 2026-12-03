@@ -13,7 +13,7 @@ import notificationsPlugin from '@backstage/plugin-notifications/alpha';
 import searchPlugin from '@backstage/plugin-search/alpha';
 import signalsPlugin from '@backstage/plugin-signals/alpha';
 import userSettingsPlugin from '@backstage/plugin-user-settings/alpha';
-import SettingsIcon from '@material-ui/icons/Tune';
+import { RiEqualizerLine } from '@remixicon/react';
 import roadmapPlugin from '../src';
 
 // The dev backend requires a signed-in user, so offer guest sign-in. This
@@ -41,7 +41,7 @@ const notificationSettings = createFrontendModule({
       params: {
         path: '/notification-settings',
         title: 'Notification Settings',
-        icon: <SettingsIcon fontSize="inherit" />,
+        icon: <RiEqualizerLine />,
         routeRef: createRouteRef(),
         loader: async () => (
           <Content>

@@ -8,7 +8,7 @@ import {
   fetchApiRef,
   identityApiRef,
 } from '@backstage/core-plugin-api';
-import MapIcon from '@material-ui/icons/Map';
+import { RiRoadMapLine } from '@remixicon/react';
 import { SearchResultListItemBlueprint } from '@backstage/plugin-search-react/alpha';
 import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { rootRouteRef } from './routes';
@@ -66,7 +66,7 @@ const roadmapHomeWidget = HomePageWidgetBlueprint.make({
 export const roadmapPlugin = createFrontendPlugin({
   pluginId: 'roadmap',
   title: 'Roadmap',
-  icon: <MapIcon fontSize="inherit" />,
+  icon: <RiRoadMapLine />,
   extensions: [
     roadmapPage,
     roadmapApi,

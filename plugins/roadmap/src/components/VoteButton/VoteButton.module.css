@@ -1,0 +1,4 @@
+/* Same width for any count, so titles next to it line up */
+.vote {
+  min-width: var(--bui-space-14);
+}

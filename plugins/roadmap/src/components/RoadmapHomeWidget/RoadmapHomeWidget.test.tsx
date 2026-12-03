@@ -111,7 +111,7 @@ describe('RoadmapHomeWidget', () => {
       await screen.findByRole('link', { name: /CSV export/ }),
     ).toHaveAttribute('href', '/roadmap?feature=2');
     expect(
-      screen.getByRole('button', { name: 'View full roadmap' }),
+      screen.getByRole('link', { name: 'View full roadmap' }),
     ).toHaveAttribute('href', '/roadmap');
   });
 
