@@ -2,12 +2,14 @@ import {
   coreServices,
   createBackendPlugin,
 } from '@backstage/backend-plugin-api';
+import { actionsRegistryServiceRef } from '@backstage/backend-plugin-api/alpha';
 import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { notificationService } from '@backstage/plugin-notifications-node';
 import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { signalsServiceRef } from '@backstage/plugin-signals-node';
 import { roadmapPermissions } from '@rothenbergt/backstage-plugin-roadmap-common';
-import { createRouter } from './routes';
+import { createRouter, RouterOptions } from './routes';
+import { registerRoadmapActions } from './actions/roadmapActions';
 import { RoadmapDatasource } from './types';
 import { RoadmapDatabaseClient } from './database/RoadmapDatabaseClient';
 import { RoadmapGitlabClient } from './gitlab';
@@ -40,6 +42,7 @@ export const roadmapPlugin = createBackendPlugin({
         events: eventsServiceRef,
         signals: signalsServiceRef,
         catalog: catalogServiceRef,
+        actionsRegistry: actionsRegistryServiceRef,
       },
       async init({
         httpRouter,
@@ -56,6 +59,7 @@ export const roadmapPlugin = createBackendPlugin({
         events,
         signals,
         catalog,
+        actionsRegistry,
       }) {
         permissionsRegistry.addPermissions(roadmapPermissions);
 
@@ -84,25 +88,26 @@ export const roadmapPlugin = createBackendPlugin({
           );
         }
 
-        httpRouter.use(
-          await createRouter({
-            logger,
-            config,
-            db,
-            userInfo,
-            httpAuth,
-            auth,
-            permissions: permissionEnabled ? permissions : undefined,
-            cache,
-            datasource,
-            boardColumns,
-            boardConfigResponse,
-            notifications,
-            events,
-            signals,
-            catalog,
-          }),
-        );
+        const routerOptions: RouterOptions = {
+          logger,
+          config,
+          db,
+          userInfo,
+          httpAuth,
+          auth,
+          permissions: permissionEnabled ? permissions : undefined,
+          cache,
+          datasource,
+          boardColumns,
+          boardConfigResponse,
+          notifications,
+          events,
+          signals,
+          catalog,
+        };
+
+        httpRouter.use(await createRouter(routerOptions));
+        registerRoadmapActions(actionsRegistry, routerOptions);
         httpRouter.addAuthPolicy({
           path: '/health',
           allow: 'unauthenticated',
