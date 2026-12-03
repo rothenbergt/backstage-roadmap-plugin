@@ -70,8 +70,8 @@ const DevRoadmapHomeCard = devPlugin.provide(
 );
 
 const DevHomePage = () => (
-  <Page themeId="home">
-    <Header title="Home" subtitle="Customizable home page" />
+  <Page themeId="tool">
+    <Header title="Home" subtitle="Your Roadmap at a Glance" />
     <Content>
       <CustomHomepageGrid
         config={[
