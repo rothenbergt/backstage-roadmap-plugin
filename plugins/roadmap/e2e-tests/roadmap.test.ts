@@ -62,7 +62,9 @@ test.describe('visitor: browses the board', () => {
 
     // A fresh visit to the copied URL restores the open drawer
     await page.goto(url);
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: title }),
+    ).toBeVisible();
 
     // Closing the drawer clears the param
     await page.getByRole('button', { name: 'close' }).click();
@@ -78,6 +80,17 @@ test.describe('contributor: suggests, votes, comments', () => {
     await expect(featureCard(page, title)).toBeVisible();
   });
 
+  test('Enter in the title field submits the suggestion', async ({ page }) => {
+    const title = `Entered ${Date.now()}`;
+    await page.getByRole('button', { name: 'Suggest Feature' }).click();
+    await page.getByLabel('Description').fill('Submitted with the keyboard');
+    await page.getByLabel('Title').fill(title);
+    await page.getByLabel('Title').press('Enter');
+
+    await expect(featureCard(page, title)).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
   test('voting toggles on and off', async ({ page }) => {
     const title = `Votable ${Date.now()}`;
     await suggestFeature(page, title, 'Vote on me');
@@ -85,13 +98,13 @@ test.describe('contributor: suggests, votes, comments', () => {
     const card = featureCard(page, title);
     await expect(card).toBeVisible();
 
-    await card.getByRole('button', { name: 'Add vote' }).click();
-    await expect(card.getByRole('button', { name: 'Remove vote' })).toHaveText(
-      '1',
-    );
+    await card.getByRole('button', { name: /^Vote for/ }).click();
+    await expect(
+      card.getByRole('button', { name: /^Remove vote from/ }),
+    ).toHaveText('1');
 
-    await card.getByRole('button', { name: 'Remove vote' }).click();
-    await expect(card.getByRole('button', { name: 'Add vote' })).toBeVisible();
+    await card.getByRole('button', { name: /^Remove vote from/ }).click();
+    await expect(card.getByRole('button', { name: /^Vote for/ })).toBeVisible();
   });
 
   test('comments can be posted from the details drawer', async ({ page }) => {
@@ -100,7 +113,9 @@ test.describe('contributor: suggests, votes, comments', () => {
     await suggestFeature(page, title, 'Comment on me');
 
     await openDetails(page, title);
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: title }),
+    ).toBeVisible();
 
     await page.getByLabel('Add a comment').fill(comment);
     await page.getByRole('button', { name: 'Post Comment' }).click();
@@ -115,7 +130,9 @@ test.describe('admin: curates the board', () => {
     await suggestFeature(page, title, 'Move me to Planned');
 
     await openDetails(page, title);
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: title }),
+    ).toBeVisible();
 
     // Status select is only rendered for admins (guest is one in dev config)
     await page
@@ -131,7 +148,9 @@ test.describe('admin: curates the board', () => {
     // The new status survives a full reload; the deep link URL still carries
     // the feature id, so the drawer reopens on its own
     await page.reload();
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: title }),
+    ).toBeVisible();
     await expect(
       page.getByRole('dialog').getByRole('button', { name: 'Status' }),
     ).toHaveText('Planned');
@@ -149,10 +168,10 @@ test.describe('search: rich roadmap results', () => {
 
     // Vote so the result has a non-zero count to show
     const card = featureCard(page, title);
-    await card.getByRole('button', { name: 'Add vote' }).click();
-    await expect(card.getByRole('button', { name: 'Remove vote' })).toHaveText(
-      '1',
-    );
+    await card.getByRole('button', { name: /^Vote for/ }).click();
+    await expect(
+      card.getByRole('button', { name: /^Remove vote from/ }),
+    ).toHaveText('1');
 
     await page.goto('/search');
     const searchBox = page.getByRole('textbox');
@@ -176,7 +195,9 @@ test.describe('search: rich roadmap results', () => {
     // Clicking the result deep-links straight into the feature drawer
     await resultLink.click();
     await expect(page).toHaveURL(/feature=/);
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: title }),
+    ).toBeVisible();
   });
 });
 

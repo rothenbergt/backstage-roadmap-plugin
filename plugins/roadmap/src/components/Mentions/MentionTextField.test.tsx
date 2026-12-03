@@ -99,9 +99,14 @@ describe('MentionTextField', () => {
   it('does not treat an email address as a mention', async () => {
     await renderField();
 
-    await userEvent.type(screen.getByLabelText('Comment'), 'jane@example');
+    const input = screen.getByLabelText('Comment');
+    await userEvent.type(input, 'jane@example');
 
-    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    // The list is hidden until users arrive, so look for a hidden one too.
+    expect(
+      screen.queryByRole('listbox', { hidden: true }),
+    ).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute('role', 'combobox');
   });
 
   it('says so when nobody matches', async () => {
@@ -128,6 +133,43 @@ describe('MentionTextField', () => {
       await screen.findByText('Not enough room for this mention'),
     ).toBeInTheDocument();
     expect(input).toHaveValue('@jos');
+  });
+
+  it('keeps a word that follows the mention being typed', async () => {
+    await renderField();
+    const input = screen.getByLabelText('Comment');
+
+    await userEvent.type(
+      input,
+      'hi there{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}@jos',
+    );
+    await userEvent.click((await screen.findAllByRole('option'))[1]);
+
+    expect(input).toHaveValue('hi @user:default/josie there');
+  });
+
+  it('holds Enter back while the first search is still running', async () => {
+    await renderField();
+    const input = screen.getByLabelText('Comment');
+
+    await userEvent.type(input, '@jos{Enter}');
+
+    expect(input).toHaveValue('@jos');
+    expect(await screen.findAllByRole('option')).toHaveLength(2);
+  });
+
+  it('moves the highlight to the hovered user', async () => {
+    await renderField();
+    const input = screen.getByLabelText('Comment');
+
+    await userEvent.type(input, '@');
+    const options = await screen.findAllByRole('option');
+    await userEvent.hover(options[1]);
+
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+    expect(options[0]).toHaveAttribute('aria-selected', 'false');
+    await userEvent.keyboard('{Enter}');
+    expect(input).toHaveValue('@user:default/josie ');
   });
 
   it('replaces the whole word when picking from the middle of it', async () => {

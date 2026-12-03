@@ -1,3 +1,8 @@
+/* As wide as the text field it belongs to */
+.popover {
+  width: var(--trigger-width);
+}
+
 .options {
   list-style: none;
   margin: 0;
@@ -15,7 +20,6 @@
   cursor: pointer;
 }
 
-.option:hover,
 .option[aria-selected='true'] {
   background-color: var(--bui-bg-neutral-2);
 }

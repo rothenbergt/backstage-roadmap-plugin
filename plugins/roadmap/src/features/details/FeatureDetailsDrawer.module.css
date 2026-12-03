@@ -4,6 +4,7 @@
  * centred box.
  */
 .drawer {
+  /* Also squares the corners of the dialog content inside */
   --dialog-border-radius: 0;
   margin-left: auto;
   height: 100vh;
@@ -13,7 +14,13 @@
   animation: none;
 }
 
+/* A long unbroken title must not push the close button out of view */
+.drawer h2 {
+  overflow-wrap: anywhere;
+}
+
 .description {
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   useFeature,
   useUpdateFeatureStatus,
@@ -38,6 +38,7 @@ import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
 import { Progress, ResponseErrorPanel } from '@backstage/core-components';
 import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
+import { TITLE_MAX_LENGTH } from '../limits';
 import styles from './FeatureDetailsDrawer.module.css';
 
 type FeatureDetailsDrawerProps = {
@@ -83,6 +84,17 @@ export const FeatureDetailsDrawer = ({
   const caps = capabilitiesProp ?? defaultCapabilities;
   const [userEntityRef, setUserEntityRef] = useState<string | undefined>();
   const [editingDetails, setEditingDetails] = useState(false);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+
+  // Save and Cancel go away with the edit form, so put focus back on the
+  // edit button that opened it.
+  useEffect(() => {
+    if (wasEditing.current && !editingDetails) {
+      editButtonRef.current?.focus();
+    }
+    wasEditing.current = editingDetails;
+  }, [editingDetails]);
   const [titleDraft, setTitleDraft] = useState('');
   const [descriptionDraft, setDescriptionDraft] = useState('');
   const [detailsError, setDetailsError] = useState('');
@@ -304,11 +316,23 @@ export const FeatureDetailsDrawer = ({
                   label="Title"
                   value={titleDraft}
                   onChange={setTitleDraft}
+                  maxLength={TITLE_MAX_LENGTH}
                   isInvalid={Boolean(detailsError)}
+                  aria-describedby={
+                    detailsError ? 'edit-feature-title-error' : undefined
+                  }
                   isDisabled={isSavingDetails}
+                  // Editing starts in the title field.
+                  // eslint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus
                 />
                 {detailsError && (
-                  <Text as="p" variant="body-small" color="danger">
+                  <Text
+                    id="edit-feature-title-error"
+                    as="p"
+                    variant="body-small"
+                    color="danger"
+                  >
                     {detailsError}
                   </Text>
                 )}
@@ -347,6 +371,7 @@ export const FeatureDetailsDrawer = ({
                         size="small"
                         variant="tertiary"
                         aria-label="Edit title and description"
+                        ref={editButtonRef}
                         icon={<RiPencilLine />}
                         onPress={beginEditDetails}
                       />
@@ -380,6 +405,7 @@ export const FeatureDetailsDrawer = ({
             <Flex align="center" gap="3" className={styles.voteBox}>
               <VoteButton
                 featureId={feature.id}
+                title={feature.title}
                 hasVoted={feature.hasVoted}
                 voteCount={feature.votes}
                 size="medium"

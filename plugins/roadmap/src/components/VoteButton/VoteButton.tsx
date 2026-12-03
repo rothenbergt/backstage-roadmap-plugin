@@ -1,10 +1,12 @@
-import { ToggleButton, Tooltip, TooltipTrigger } from '@backstage/ui';
+import { ToggleButton } from '@backstage/ui';
 import { RiArrowUpSLine } from '@remixicon/react';
 import { useToggleVote } from '../../hooks';
 import styles from './VoteButton.module.css';
 
 type VoteButtonProps = {
   featureId: string;
+  /** Feature title, read out with the vote count. */
+  title: string;
   hasVoted: boolean;
   voteCount: number;
   size?: 'small' | 'medium';
@@ -12,6 +14,7 @@ type VoteButtonProps = {
 
 export const VoteButton = ({
   featureId,
+  title,
   hasVoted,
   voteCount,
   size = 'small',
@@ -19,21 +22,24 @@ export const VoteButton = ({
   const { mutate: toggleVote, isPending } = useToggleVote();
 
   return (
-    <TooltipTrigger>
-      <ToggleButton
-        size={size}
-        className={styles.vote}
-        isSelected={hasVoted}
-        onChange={() => toggleVote(featureId)}
-        aria-label={hasVoted ? 'Remove vote' : 'Add vote'}
-        // Ignore clicks while a toggle is in flight so a double click cannot
-        // race two overlapping requests
-        isDisabled={isPending}
-        iconStart={<RiArrowUpSLine />}
-      >
-        {voteCount}
-      </ToggleButton>
-      <Tooltip>{hasVoted ? 'Remove your vote' : 'Upvote this feature'}</Tooltip>
-    </TooltipTrigger>
+    <ToggleButton
+      size={size}
+      className={styles.vote}
+      isSelected={hasVoted}
+      // Ignore presses while a toggle is in flight so a double click cannot
+      // race two overlapping requests. The button stays enabled, so it
+      // keeps keyboard focus.
+      onChange={() => {
+        if (!isPending) {
+          toggleVote(featureId);
+        }
+      }}
+      aria-label={`${
+        hasVoted ? 'Remove vote from' : 'Vote for'
+      } ${title}, ${voteCount} votes`}
+      iconStart={<RiArrowUpSLine />}
+    >
+      {voteCount}
+    </ToggleButton>
   );
 };

@@ -4,7 +4,7 @@
   min-width: 0;
 }
 
-.similarTitle > span {
+.similarTitle :global(.bui-ButtonContent) {
   justify-content: flex-start;
   min-width: 0;
 }

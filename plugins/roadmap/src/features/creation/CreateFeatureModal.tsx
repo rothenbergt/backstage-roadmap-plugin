@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   Button,
   Dialog,
@@ -14,9 +14,8 @@ import { useCreateFeature } from '../../hooks';
 import { MentionTextField, StatusChip, VoteButton } from '../../components';
 import { useSimilarFeatures } from './useSimilarFeatures';
 import { humanizeUserMentions } from '@rothenbergt/backstage-plugin-roadmap-common';
+import { TITLE_MAX_LENGTH } from '../limits';
 import styles from './CreateFeatureModal.module.css';
-
-const TITLE_MAX_LENGTH = 100;
 
 type CreateFeatureModalProps = {
   open: boolean;
@@ -63,13 +62,22 @@ export const CreateFeatureModal = ({
     onClose();
   };
 
-  const handleSubmit = () => {
-    if (!title.trim() || !description.trim()) {
+  // Set as soon as a submit starts. The mutation's pending flag only updates
+  // on the next render, which is too late to stop a fast double click.
+  const submitting = useRef(false);
+
+  const handleSubmit = (event?: FormEvent) => {
+    event?.preventDefault();
+    if (submitting.current || !title.trim() || !description.trim()) {
       return;
     }
+    submitting.current = true;
     createFeature(
       { title: title.trim(), description: description.trim() },
       {
+        onSettled: () => {
+          submitting.current = false;
+        },
         onSuccess: () => {
           toastApi.post({
             title: 'Feature suggestion submitted successfully!',
@@ -92,79 +100,83 @@ export const CreateFeatureModal = ({
       <DialogHeader>Suggest a Feature</DialogHeader>
 
       <DialogBody>
-        <Flex direction="column" gap="4">
-          <TextField
-            id="create-feature-title"
-            label="Title"
-            value={title}
-            onChange={setTitle}
-            isRequired
-            isDisabled={isPending}
-            maxLength={TITLE_MAX_LENGTH}
-            // The dialog is this form, so start in its first field.
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-          />
+        {/* A form, so Enter in the title field submits */}
+        <form onSubmit={handleSubmit}>
+          <Flex direction="column" gap="4">
+            <TextField
+              id="create-feature-title"
+              label="Title"
+              value={title}
+              onChange={setTitle}
+              isRequired
+              isDisabled={isPending}
+              maxLength={TITLE_MAX_LENGTH}
+              // The dialog is this form, so start in its first field.
+              // eslint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus
+            />
 
-          {similarFeatures.length > 0 && (
-            <Flex direction="column" gap="2">
-              <Text variant="body-small" color="secondary">
-                Looks similar to existing suggestions. Vote instead?
-              </Text>
-              {similarFeatures.map(feature => (
-                <Flex direction="column" gap="1" key={feature.id}>
-                  <Flex align="center" gap="2">
-                    <VoteButton
-                      featureId={feature.id}
-                      hasVoted={feature.hasVoted}
-                      voteCount={feature.votes}
-                    />
-                    {/* Expands in place, so the form being filled in stays put */}
-                    <Button
-                      variant="tertiary"
-                      className={styles.similarTitle}
-                      onPress={() =>
-                        setExpandedId(current =>
-                          current === feature.id ? null : feature.id,
-                        )
-                      }
-                      aria-expanded={expandedId === feature.id}
-                    >
-                      <Text truncate>{feature.title}</Text>
-                    </Button>
-                    <StatusChip status={feature.status} />
+            {similarFeatures.length > 0 && (
+              <Flex direction="column" gap="2">
+                <Text variant="body-small" color="secondary">
+                  Looks similar to existing suggestions. Vote instead?
+                </Text>
+                {similarFeatures.map(feature => (
+                  <Flex direction="column" gap="1" key={feature.id}>
+                    <Flex align="center" gap="2">
+                      <VoteButton
+                        featureId={feature.id}
+                        title={feature.title}
+                        hasVoted={feature.hasVoted}
+                        voteCount={feature.votes}
+                      />
+                      {/* Expands in place, so the form being filled in stays put */}
+                      <Button
+                        variant="tertiary"
+                        className={styles.similarTitle}
+                        onPress={() =>
+                          setExpandedId(current =>
+                            current === feature.id ? null : feature.id,
+                          )
+                        }
+                        aria-expanded={expandedId === feature.id}
+                      >
+                        <Text truncate>{feature.title}</Text>
+                      </Button>
+                      <StatusChip status={feature.status} />
+                    </Flex>
+                    {expandedId === feature.id && (
+                      <Text
+                        as="p"
+                        variant="body-small"
+                        color="secondary"
+                        className={styles.similarDescription}
+                      >
+                        {humanizeUserMentions(feature.description)}
+                      </Text>
+                    )}
                   </Flex>
-                  {expandedId === feature.id && (
-                    <Text
-                      as="p"
-                      variant="body-small"
-                      color="secondary"
-                      className={styles.similarDescription}
-                    >
-                      {humanizeUserMentions(feature.description)}
-                    </Text>
-                  )}
-                </Flex>
-              ))}
-            </Flex>
-          )}
+                ))}
+              </Flex>
+            )}
 
-          <MentionTextField
-            id="create-feature-description"
-            label="Description"
-            value={description}
-            onChange={setDescription}
-            minRows={4}
-            required
-            disabled={isPending}
-            placeholder="Describe the feature and why it would be valuable, or type @ to mention someone"
-          />
+            <MentionTextField
+              id="create-feature-description"
+              label="Description"
+              value={description}
+              onChange={setDescription}
+              minRows={4}
+              required
+              disabled={isPending}
+              placeholder="Describe the feature and why it would be valuable, or type @ to mention someone"
+            />
 
-          <Text variant="body-small" color="secondary">
-            Your suggestion will be visible to all users. The team will review
-            it and may update its status.
-          </Text>
-        </Flex>
+            <Text variant="body-small" color="secondary">
+              Your suggestion will be visible to all users. The team will review
+              it and may update its status.
+            </Text>
+          </Flex>
+        </form>
       </DialogBody>
 
       <DialogFooter>
@@ -177,7 +189,7 @@ export const CreateFeatureModal = ({
         </Button>
         <Button
           variant="primary"
-          onPress={handleSubmit}
+          onPress={() => handleSubmit()}
           isDisabled={isPending || !title.trim() || !description.trim()}
         >
           {isPending ? 'Submitting...' : 'Submit'}

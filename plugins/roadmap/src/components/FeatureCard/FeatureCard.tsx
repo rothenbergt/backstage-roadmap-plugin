@@ -26,7 +26,12 @@ export const FeatureCard = ({ feature, onClick }: FeatureCardProps) => {
       label={`View details for ${title}`}
     >
       <Flex align="center" gap="3">
-        <VoteButton featureId={id} hasVoted={hasVoted} voteCount={votes} />
+        <VoteButton
+          featureId={id}
+          title={title}
+          hasVoted={hasVoted}
+          voteCount={votes}
+        />
         <Flex direction="column" gap="1" className={styles.content}>
           <Text as="h3" variant="body-medium" weight="bold" truncate>
             {title}

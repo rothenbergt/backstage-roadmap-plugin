@@ -50,6 +50,16 @@ export const CommentSection = ({
   >(null);
   const maxCommentLength = 1000;
   const rootRef = useRef<HTMLDivElement>(null);
+  const refocusField = useRef(false);
+
+  // After posting, go back to the field, ready for the next comment. The
+  // field is disabled while the request runs, so wait until it is done.
+  useEffect(() => {
+    if (!isSubmitting && refocusField.current) {
+      refocusField.current = false;
+      rootRef.current?.querySelector('textarea')?.focus();
+    }
+  }, [isSubmitting]);
 
   // Show alert when error changes
   useEffect(() => {
@@ -133,6 +143,7 @@ export const CommentSection = ({
           timeout: 5000,
         });
         setCommentText('');
+        refocusField.current = true;
       },
     });
   };
@@ -185,7 +196,7 @@ export const CommentSection = ({
                     aria-label="Delete comment"
                     icon={<RiDeleteBinLine />}
                     isDisabled={isDeleting}
-                    loading={isDeleting && deletingCommentId === comment.id}
+                    isPending={isDeleting && deletingCommentId === comment.id}
                     onPress={() => {
                       // The button goes away with its comment, so hand focus to
                       // the section first. That is where it returns once the
@@ -257,8 +268,9 @@ export const CommentSection = ({
             <Button
               type="submit"
               variant="primary"
-              isDisabled={isSubmitting || !commentText.trim()}
-              loading={isSubmitting}
+              // Stays enabled so it keeps keyboard focus. Submitting empty
+              // text is rejected with a message under the field.
+              isPending={isSubmitting}
               iconEnd={<RiSendPlaneLine />}
             >
               {isSubmitting ? 'Posting...' : 'Post Comment'}

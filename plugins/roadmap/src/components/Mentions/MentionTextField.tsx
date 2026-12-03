@@ -104,8 +104,19 @@ export const MentionTextField = ({
       return;
     }
     const before = value.slice(0, mention.start);
-    // Replace the whole word the caret is in, not only the part before it.
-    const after = value.slice(mention.end).replace(/^[\w.-]*/, '');
+    // With the caret inside a half-typed name ("@jos|ie"), the rest of that
+    // name goes too. Any other word after the caret is the user's own text
+    // and stays.
+    const tail = value.slice(mention.end);
+    const rest = /^[\w.-]*/.exec(tail)?.[0] ?? '';
+    const typed = `${mention.query}${rest}`.toLowerCase();
+    const profile = (user as UserEntity).spec?.profile;
+    const restOfName =
+      rest.length > 0 &&
+      [user.metadata.name, profile?.displayName, user.metadata.title].some(
+        name => name?.toLowerCase().startsWith(typed),
+      );
+    const after = restOfName ? tail.slice(rest.length) : tail;
     const inserted = `${formatUserMention(stringifyEntityRef(user))}${
       /^\s/.test(after) ? '' : ' '
     }`;
@@ -132,6 +143,10 @@ export const MentionTextField = ({
       event.preventDefault();
       event.stopPropagation();
       close();
+    } else if (event.key === 'Enter' && (!upToDate || isFetching)) {
+      // Still searching. Hold Enter back so it does not add a line break
+      // and end the mention before the results arrive.
+      event.preventDefault();
     } else if (users.length === 0) {
       return;
     } else if (event.key === 'ArrowDown') {
@@ -178,6 +193,16 @@ export const MentionTextField = ({
     }
   }, [mention, activeId, listId]);
 
+  // Keep the highlighted user in view when the arrow keys move past the
+  // visible part of the list.
+  useEffect(() => {
+    if (activeId) {
+      document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [activeId]);
+
+  const helperId = `${id}-helper-text`;
+
   let status: string | undefined;
   if (noRoom) {
     status = 'Not enough room for this mention';
@@ -209,6 +234,7 @@ export const MentionTextField = ({
         isDisabled={disabled}
         isRequired={required}
         isInvalid={error}
+        aria-describedby={helperText ? helperId : undefined}
         onChange={text => {
           if (maxLength !== undefined && text.length > maxLength) {
             return;
@@ -219,7 +245,7 @@ export const MentionTextField = ({
         onBlur={close}
       />
       {helperText && (
-        <Text as="p" variant="body-small" color="danger">
+        <Text id={helperId} as="p" variant="body-small" color="danger">
           {helperText}
         </Text>
       )}
@@ -230,11 +256,11 @@ export const MentionTextField = ({
         isNonModal
         hideArrow
         placement="bottom start"
-        style={{ width: inputRef.current?.clientWidth }}
+        className={styles.popover}
+        // Keep focus, and the caret, in the text field.
+        onMouseDown={event => event.preventDefault()}
       >
-        {/* Keep focus, and the caret, in the text field. */}
-        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
-        <div onMouseDown={event => event.preventDefault()}>
+        <>
           <ul
             id={listId}
             role="listbox"
@@ -255,6 +281,9 @@ export const MentionTextField = ({
                   aria-selected={user === active}
                   className={styles.option}
                   onClick={() => insert(user)}
+                  // Hovering moves the one highlight, so Enter picks what
+                  // the pointer is on.
+                  onMouseMove={() => setHighlighted(index)}
                 >
                   <Avatar
                     size="small"
@@ -291,7 +320,7 @@ export const MentionTextField = ({
               {status}
             </Text>
           )}
-        </div>
+        </>
       </Popover>
     </div>
   );
