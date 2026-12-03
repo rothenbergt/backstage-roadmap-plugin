@@ -55,6 +55,7 @@ With the optional collator module installed, roadmap features show up in Backsta
 - 🔗 Deep links: `/roadmap?feature=<id>` opens a feature directly
 - ⚡ Live board updates via Backstage signals (votes and status changes appear without a refresh)
 - 🔌 Events for integrators, with every change published to the Backstage events bus
+- 🤖 Actions for AI agents, so they can read the roadmap and suggest features over MCP
 - 🔐 Role-based permissions (admin vs. regular user)
 - 🆕 Feature suggestion form for users
 - 👯 Duplicate detection in the suggest dialog, which surfaces similar existing suggestions while you type
@@ -205,6 +206,23 @@ events.subscribe({
     // params.eventPayload has the feature/comment and the acting user
   },
 });
+```
+
+### Actions (MCP)
+
+The backend registers three actions with the Backstage [actions registry](https://backstage.io/docs/backend-system/core-services/actions-registry), so AI agents can use the roadmap through the [MCP Actions Backend](https://backstage.io/docs/ai/mcp-actions):
+
+- `roadmap:list-features` lists the features on the board, optionally for a single status
+- `roadmap:get-feature` returns one feature with its comments
+- `roadmap:suggest-feature` suggests a new feature
+
+Actions run as the calling user and follow the same rules as the UI. A suggestion needs the `roadmap.create` permission and sends the usual notifications and events. To expose them, install `@backstage/plugin-mcp-actions-backend` and add the plugin as an action source:
+
+```yaml
+backend:
+  actions:
+    pluginSources:
+      - roadmap
 ```
 
 ### Page title and subtitle

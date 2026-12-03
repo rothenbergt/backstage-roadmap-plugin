@@ -34,6 +34,7 @@ This plugin follows a layered architecture with clear separation of concerns:
   - `/comments`: Add and retrieve comments for features
   - `/votes`: Toggle votes and get vote counts
   - `/permissions`: Check user permissions
+- `actions/roadmapActions.ts` registers actions with the Backstage actions registry on top of the same services (see [Actions](#actions))
 
 ### 4. Error Handling
 
@@ -91,6 +92,14 @@ Comments follow the same conventions (`featureId`, `createdAt`, `updatedAt`).
 ### Permissions
 
 - `GET /permissions/check-admin`: Check if current user is an admin
+
+## Actions
+
+Registered with the Backstage actions registry, which the MCP Actions Backend exposes to AI agents once `roadmap` is listed under `backend.actions.pluginSources`. They run with the caller's credentials.
+
+- `roadmap:list-features`: Features for the board, same list as `GET /features`. Optional `status` filter.
+- `roadmap:get-feature`: A feature and its comments
+- `roadmap:suggest-feature`: Create a new feature suggestion, same checks and side effects as `POST /features`
 
 ## Development
 

@@ -6,6 +6,7 @@ import {
   NewComment,
 } from '@rothenbergt/backstage-plugin-roadmap-common';
 import { Request } from 'express';
+import { BackstageCredentials } from '@backstage/backend-plugin-api';
 import { BasicPermission } from '@backstage/plugin-permission-common';
 import {
   InputError,
@@ -145,6 +146,12 @@ export interface VoteServiceInterface {
 }
 
 /**
+ * Who a permission check is for: routes pass the request, actions pass the
+ * credentials they were called with.
+ */
+export type PermissionCaller = Request | BackstageCredentials;
+
+/**
  * Service for checking permissions
  */
 export interface PermissionServiceInterface {
@@ -154,7 +161,7 @@ export interface PermissionServiceInterface {
    * @throws {NotAllowedError} When the user is not authorized
    */
   checkPermission(
-    req: Request,
+    caller: PermissionCaller,
     username: string,
     permission: BasicPermission,
   ): Promise<boolean>;
@@ -164,20 +171,23 @@ export interface PermissionServiceInterface {
    *
    * @throws {NotAllowedError} When the permission check fails
    */
-  isRoadmapAdmin(req: Request, username: string): Promise<boolean>;
+  isRoadmapAdmin(caller: PermissionCaller, username: string): Promise<boolean>;
 
   /**
    * Check if a user can create features
    *
    * @throws {NotAllowedError} When the permission check fails
    */
-  canCreateFeature(req: Request, username: string): Promise<boolean>;
+  canCreateFeature(
+    caller: PermissionCaller,
+    username: string,
+  ): Promise<boolean>;
 
   /**
-   * Get the authenticated username from a request
+   * Get the authenticated username of the caller
    *
    * @throws {NotAllowedError} When the user is not authenticated
    * @throws {NotFoundError} When the user is not found
    */
-  getUsername(req: Request): Promise<string>;
+  getUsername(caller: PermissionCaller): Promise<string>;
 }
