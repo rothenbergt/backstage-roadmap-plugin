@@ -8,6 +8,15 @@ app:
           redirects:
             - from: /
               to: /roadmap
+    # Roadmap widget on the home page by default
+    - page:home:
+        config:
+          defaultConfig:
+            - component: HomePageRoadmapFeatures
+              column: 0
+              row: 0
+              width: 6
+              height: 6
 
 backend:
   baseUrl: http://localhost:7007

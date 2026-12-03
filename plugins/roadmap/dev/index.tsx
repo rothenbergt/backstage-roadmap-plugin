@@ -7,6 +7,7 @@ import {
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
 import { Content, SignInPage } from '@backstage/core-components';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
+import homePlugin from '@backstage/plugin-home/alpha';
 import { UserNotificationSettingsCard } from '@backstage/plugin-notifications';
 import notificationsPlugin from '@backstage/plugin-notifications/alpha';
 import searchPlugin from '@backstage/plugin-search/alpha';
@@ -59,6 +60,8 @@ createDevApp({
     roadmapPlugin,
     // Catalog pages so author/commenter entity refs resolve and link somewhere
     catalogPlugin,
+    // Home page, where the roadmap widget registers itself
+    homePlugin,
     notificationsPlugin,
     notificationSettings,
     // Search page picks up the roadmap result list item extension
