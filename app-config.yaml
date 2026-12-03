@@ -1,6 +1,22 @@
 app:
   title: Roadmap Dev App
   baseUrl: http://localhost:3000
+  extensions:
+    # Land on the board when opening the dev app
+    - app/routes:
+        config:
+          redirects:
+            - from: /
+              to: /roadmap
+    # Roadmap widget on the home page by default
+    - page:home:
+        config:
+          defaultConfig:
+            - component: HomePageRoadmapFeatures
+              column: 0
+              row: 0
+              width: 6
+              height: 6
 
 backend:
   baseUrl: http://localhost:7007

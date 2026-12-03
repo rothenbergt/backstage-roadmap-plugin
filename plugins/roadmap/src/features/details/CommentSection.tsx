@@ -1,113 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useComments, useAddComment, useDeleteComment } from '../../hooks';
 import { MentionMarkdown, MentionTextField } from '../../components';
 import { formatDateUTC } from './dateUtils';
 import {
-  Typography,
-  Button,
-  Box,
   Avatar,
-  Paper,
-  List,
-  CircularProgress,
-  IconButton,
+  Button,
+  ButtonIcon,
   Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-} from '@material-ui/core';
-import { makeStyles } from '@material-ui/core/styles';
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  Flex,
+  Text,
+} from '@backstage/ui';
+import { RiDeleteBinLine, RiSendPlaneLine } from '@remixicon/react';
 import { Progress } from '@backstage/core-components';
 import { parseEntityRef } from '@backstage/catalog-model';
-import { useApi } from '@backstage/core-plugin-api';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-import SendIcon from '@material-ui/icons/Send';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-
-const useStyles = makeStyles(theme => ({
-  root: {
-    marginTop: theme.spacing(2),
-  },
-  commentForm: {
-    marginTop: theme.spacing(2),
-    marginBottom: theme.spacing(4),
-    position: 'relative',
-  },
-  commentActions: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    marginTop: theme.spacing(1),
-    position: 'relative',
-  },
-  commentList: {
-    marginTop: theme.spacing(2),
-  },
-  commentItem: {
-    padding: theme.spacing(2),
-    marginBottom: theme.spacing(1.5),
-    borderRadius: 10,
-  },
-  commentHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing(1),
-  },
-  commentAuthor: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(1),
-  },
-  authorAvatar: {
-    backgroundColor: theme.palette.primary.main,
-    width: 32,
-    height: 32,
-    fontSize: '0.8rem',
-  },
-  commentTimestamp: {
-    color: theme.palette.text.secondary,
-    fontSize: '0.75rem',
-    marginLeft: theme.spacing(1),
-  },
-  noComments: {
-    textAlign: 'center',
-    padding: theme.spacing(3),
-    color: theme.palette.text.secondary,
-    borderRadius: 10,
-    borderStyle: 'dashed',
-  },
-  sendButton: {
-    marginLeft: theme.spacing(1),
-    minWidth: 36,
-    width: 36,
-    height: 36,
-  },
-  commentText: {
-    marginTop: theme.spacing(1),
-    whiteSpace: 'pre-wrap',
-    wordBreak: 'break-word',
-    '& p': {
-      margin: 0,
-    },
-  },
-  characterCounter: {
-    position: 'absolute',
-    right: 0,
-    bottom: -24,
-    fontSize: '0.75rem',
-    color: theme.palette.text.secondary,
-  },
-  sectionHeader: {
-    display: 'flex',
-    alignItems: 'baseline',
-  },
-  commentCount: {
-    color: theme.palette.text.secondary,
-    marginLeft: theme.spacing(1),
-  },
-}));
+import styles from './CommentSection.module.css';
 
 type CommentSectionProps = {
   featureId: string;
@@ -119,8 +30,7 @@ export const CommentSection = ({
   featureId,
   canDeleteComments = false,
 }: CommentSectionProps) => {
-  const classes = useStyles();
-  const toastApi = useApi(toastApiRef);
+  const toastApi = useApi(coreApis.toast);
   const { data: comments, isLoading, error } = useComments(featureId);
   const {
     mutate: addComment,
@@ -139,6 +49,17 @@ export const CommentSection = ({
     string | null
   >(null);
   const maxCommentLength = 1000;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const refocusField = useRef(false);
+
+  // After posting, go back to the field, ready for the next comment. The
+  // field is disabled while the request runs, so wait until it is done.
+  useEffect(() => {
+    if (!isSubmitting && refocusField.current) {
+      refocusField.current = false;
+      rootRef.current?.querySelector('textarea')?.focus();
+    }
+  }, [isSubmitting]);
 
   // Show alert when error changes
   useEffect(() => {
@@ -222,21 +143,13 @@ export const CommentSection = ({
           timeout: 5000,
         });
         setCommentText('');
+        refocusField.current = true;
       },
     });
   };
 
   const formatDate = (dateString: string) => {
     return formatDateUTC(dateString);
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(/\s+/)
-      .map(part => part[0])
-      .join('')
-      .toUpperCase()
-      .substring(0, 2);
   };
 
   const renderCommentContent = () => {
@@ -246,144 +159,153 @@ export const CommentSection = ({
 
     if (comments?.length) {
       return (
-        <List className={classes.commentList}>
+        <Flex role="list" direction="column" gap="3">
           {comments.map(comment => (
-            <Paper
+            <Flex
+              role="listitem"
+              direction="column"
+              gap="2"
               key={comment.id}
-              className={classes.commentItem}
-              variant="outlined"
+              className={styles.comment}
             >
-              <Box className={classes.commentHeader}>
-                <Box className={classes.commentAuthor}>
-                  <Avatar className={classes.authorAvatar}>
-                    {getInitials(
-                      comment.author.split('/').pop() || comment.author,
-                    )}
-                  </Avatar>
-                  <Box>
-                    <Typography variant="subtitle2">
-                      <EntityRefLink
-                        entityRef={parseEntityRef(comment.author, {
-                          defaultKind: 'user',
-                          defaultNamespace: 'default',
-                        })}
-                        defaultKind="user"
-                      />
-                      <Typography
-                        component="span"
-                        variant="caption"
-                        className={classes.commentTimestamp}
-                      >
-                        {formatDate(comment.createdAt)}
-                      </Typography>
-                    </Typography>
-                  </Box>
-                </Box>
-                {canDeleteComments && (
-                  <IconButton
+              <Flex align="center" justify="between">
+                <Flex align="center" gap="2">
+                  <Avatar
                     size="small"
+                    purpose="decoration"
+                    src=""
+                    name={comment.author.split('/').pop() || comment.author}
+                  />
+                  <Text variant="body-medium" weight="bold">
+                    <EntityRefLink
+                      entityRef={parseEntityRef(comment.author, {
+                        defaultKind: 'user',
+                        defaultNamespace: 'default',
+                      })}
+                      defaultKind="user"
+                    />
+                  </Text>
+                  <Text variant="body-small" color="secondary">
+                    {formatDate(comment.createdAt)}
+                  </Text>
+                </Flex>
+                {canDeleteComments && (
+                  <ButtonIcon
+                    size="small"
+                    variant="tertiary"
                     aria-label="Delete comment"
-                    disabled={isDeleting}
-                    onClick={() => setDeleteDialogCommentId(comment.id)}
-                  >
-                    {isDeleting && deletingCommentId === comment.id ? (
-                      <CircularProgress size={18} />
-                    ) : (
-                      <DeleteOutlineIcon fontSize="small" />
-                    )}
-                  </IconButton>
+                    icon={<RiDeleteBinLine />}
+                    isDisabled={isDeleting}
+                    isPending={isDeleting && deletingCommentId === comment.id}
+                    onPress={() => {
+                      // The button goes away with its comment, so hand focus to
+                      // the section first. That is where it returns once the
+                      // confirmation closes.
+                      rootRef.current?.focus();
+                      setDeleteDialogCommentId(comment.id);
+                    }}
+                  />
                 )}
-              </Box>
+              </Flex>
 
-              <div className={classes.commentText}>
+              <div className={styles.commentText}>
                 <MentionMarkdown content={comment.text} />
               </div>
-            </Paper>
+            </Flex>
           ))}
-        </List>
+        </Flex>
       );
     }
 
     return (
-      <Paper className={classes.noComments} variant="outlined">
-        <Typography variant="body2">
-          No comments yet. Be the first to comment!
-        </Typography>
-      </Paper>
+      <Text as="p" variant="body-small" color="secondary">
+        No comments yet. Be the first to comment!
+      </Text>
     );
   };
 
   return (
-    <div className={classes.root}>
-      <Box className={classes.sectionHeader}>
-        <Typography variant="h6">Comments</Typography>
+    <Flex
+      direction="column"
+      gap="4"
+      ref={rootRef}
+      tabIndex={-1}
+      className={styles.root}
+    >
+      <Flex align="baseline" gap="2">
+        <Text as="h3" variant="title-x-small">
+          Comments
+        </Text>
         {comments?.length ? (
-          <Typography variant="subtitle2" className={classes.commentCount}>
+          <Text variant="body-small" color="secondary">
             ({comments.length})
-          </Typography>
+          </Text>
         ) : null}
-      </Box>
+      </Flex>
 
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        className={classes.commentForm}
-      >
-        <MentionTextField
-          id="add-comment"
-          label="Add a comment"
-          minRows={3}
-          value={commentText}
-          onChange={handleChange}
-          maxLength={maxCommentLength}
-          error={!!textError}
-          helperText={textError}
-          disabled={isSubmitting}
-          placeholder="Share your thoughts or type @ to mention someone..."
-        />
-        <span className={classes.characterCounter}>
-          {commentText.length}/{maxCommentLength}
-        </span>
-
-        <Box className={classes.commentActions}>
-          <Button
-            color="primary"
-            variant="contained"
-            disabled={isSubmitting || !commentText.trim()}
-            type="submit"
-            endIcon={
-              isSubmitting ? <CircularProgress size={16} /> : <SendIcon />
-            }
-          >
-            {isSubmitting ? 'Posting...' : 'Post Comment'}
-          </Button>
-        </Box>
-      </Box>
+      <form onSubmit={handleSubmit}>
+        <Flex direction="column" gap="2">
+          <MentionTextField
+            id="add-comment"
+            label="Add a comment"
+            minRows={3}
+            value={commentText}
+            onChange={handleChange}
+            maxLength={maxCommentLength}
+            error={!!textError}
+            helperText={textError}
+            disabled={isSubmitting}
+            placeholder="Share your thoughts or type @ to mention someone..."
+          />
+          <Flex align="center" justify="end" gap="3">
+            <Text
+              variant="body-small"
+              color="secondary"
+              className={styles.counter}
+            >
+              {commentText.length}/{maxCommentLength}
+            </Text>
+            <Button
+              type="submit"
+              variant="primary"
+              // Stays enabled so it keeps keyboard focus. Submitting empty
+              // text is rejected with a message under the field.
+              isPending={isSubmitting}
+              iconEnd={<RiSendPlaneLine />}
+            >
+              {isSubmitting ? 'Posting...' : 'Post Comment'}
+            </Button>
+          </Flex>
+        </Flex>
+      </form>
 
       {renderCommentContent()}
 
       <Dialog
-        open={Boolean(deleteDialogCommentId)}
-        onClose={() => !isDeleting && setDeleteDialogCommentId(null)}
+        isOpen={Boolean(deleteDialogCommentId)}
+        onOpenChange={isOpen =>
+          !isOpen && !isDeleting && setDeleteDialogCommentId(null)
+        }
       >
-        <DialogTitle>Delete comment?</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
+        <DialogHeader>Delete comment?</DialogHeader>
+        <DialogBody>
+          <Text>
             This permanently removes the comment. This cannot be undone.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
+          </Text>
+        </DialogBody>
+        <DialogFooter>
           <Button
-            onClick={() => setDeleteDialogCommentId(null)}
-            disabled={isDeleting}
+            variant="secondary"
+            onPress={() => setDeleteDialogCommentId(null)}
+            isDisabled={isDeleting}
           >
             Cancel
           </Button>
           <Button
-            color="secondary"
-            variant="contained"
-            disabled={isDeleting || !deleteDialogCommentId}
-            onClick={() => {
+            variant="primary"
+            destructive
+            isDisabled={isDeleting || !deleteDialogCommentId}
+            onPress={() => {
               if (!deleteDialogCommentId) {
                 return;
               }
@@ -401,8 +323,8 @@ export const CommentSection = ({
           >
             {isDeleting ? 'Deleting…' : 'Delete'}
           </Button>
-        </DialogActions>
+        </DialogFooter>
       </Dialog>
-    </div>
+    </Flex>
   );
 };

@@ -1,0 +1,29 @@
+/* As wide as the text field it belongs to */
+.popover {
+  width: var(--trigger-width);
+}
+
+.options {
+  list-style: none;
+  margin: 0;
+  padding: var(--bui-space-1);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--bui-space-3);
+  padding: var(--bui-space-2);
+  border-radius: var(--bui-radius-2);
+  cursor: pointer;
+}
+
+.option[aria-selected='true'] {
+  background-color: var(--bui-bg-neutral-2);
+}
+
+.status {
+  padding: var(--bui-space-3);
+}

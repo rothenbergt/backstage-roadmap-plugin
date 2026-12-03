@@ -1,16 +1,12 @@
-import { ReactNode, useId, useRef, useState } from 'react';
 import {
-  Avatar,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Paper,
-  Popper,
-  TextField,
-  Typography,
-} from '@material-ui/core';
-import { makeStyles } from '@material-ui/core/styles';
+  KeyboardEvent,
+  ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { Avatar, Flex, Popover, Text, TextAreaField } from '@backstage/ui';
 import {
   Entity,
   stringifyEntityRef,
@@ -20,26 +16,7 @@ import { EntityDisplayName } from '@backstage/plugin-catalog-react';
 import { formatUserMention } from '@rothenbergt/backstage-plugin-roadmap-common';
 import useDebounce from 'react-use/esm/useDebounce';
 import { useUserSearch } from '../../hooks';
-
-const useStyles = makeStyles(theme => ({
-  popper: {
-    // The fields live inside a drawer and a dialog.
-    zIndex: theme.zIndex.tooltip,
-  },
-  options: {
-    maxHeight: 280,
-    overflowY: 'auto',
-    minWidth: 240,
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-  },
-  status: {
-    padding: theme.spacing(1.5, 2),
-    color: theme.palette.text.secondary,
-  },
-}));
+import styles from './MentionTextField.module.css';
 
 type Mention = { start: number; end: number; query: string };
 
@@ -68,7 +45,6 @@ type MentionTextFieldProps = {
   required?: boolean;
   error?: boolean;
   helperText?: ReactNode;
-  className?: string;
 };
 
 /**
@@ -76,13 +52,20 @@ type MentionTextFieldProps = {
  * the pick as `@user:namespace/name`.
  */
 export const MentionTextField = ({
+  id,
+  label,
   value,
   onChange,
   maxLength,
-  ...textFieldProps
+  minRows,
+  placeholder,
+  disabled,
+  required,
+  error,
+  helperText,
 }: MentionTextFieldProps) => {
-  const classes = useStyles();
   const listId = useId();
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const [mention, setMention] = useState<Mention | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>();
@@ -121,8 +104,19 @@ export const MentionTextField = ({
       return;
     }
     const before = value.slice(0, mention.start);
-    // Replace the whole word the caret is in, not only the part before it.
-    const after = value.slice(mention.end).replace(/^[\w.-]*/, '');
+    // With the caret inside a half-typed name ("@jos|ie"), the rest of that
+    // name goes too. Any other word after the caret is the user's own text
+    // and stays.
+    const tail = value.slice(mention.end);
+    const rest = /^[\w.-]*/.exec(tail)?.[0] ?? '';
+    const typed = `${mention.query}${rest}`.toLowerCase();
+    const profile = (user as UserEntity).spec?.profile;
+    const restOfName =
+      rest.length > 0 &&
+      [user.metadata.name, profile?.displayName, user.metadata.title].some(
+        name => name?.toLowerCase().startsWith(typed),
+      );
+    const after = restOfName ? tail.slice(rest.length) : tail;
     const inserted = `${formatUserMention(stringifyEntityRef(user))}${
       /^\s/.test(after) ? '' : ' '
     }`;
@@ -139,7 +133,7 @@ export const MentionTextField = ({
     });
   };
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
+  const handleKeyDown = (event: KeyboardEvent) => {
     // Keys pressed while composing text with an IME belong to the IME.
     if (!mention || event.nativeEvent.isComposing || event.keyCode === 229) {
       return;
@@ -149,6 +143,10 @@ export const MentionTextField = ({
       event.preventDefault();
       event.stopPropagation();
       close();
+    } else if (event.key === 'Enter' && (!upToDate || isFetching)) {
+      // Still searching. Hold Enter back so it does not add a line break
+      // and end the mention before the results arrive.
+      event.preventDefault();
     } else if (users.length === 0) {
       return;
     } else if (event.key === 'ArrowDown') {
@@ -165,6 +163,46 @@ export const MentionTextField = ({
     }
   };
 
+  useEffect(() => {
+    inputRef.current = rootRef.current?.querySelector('textarea') ?? null;
+  }, []);
+
+  // The field only exposes its wrapper, so the combobox attributes for the
+  // suggestion list are set on the textarea itself. It is only a combobox
+  // while suggesting, so it reads as a plain text box the rest of the time.
+  const activeId =
+    mention && active ? `${listId}-${users.indexOf(active)}` : undefined;
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) {
+      return;
+    }
+    const attributes = {
+      role: mention ? 'combobox' : undefined,
+      'aria-autocomplete': mention ? 'list' : undefined,
+      'aria-expanded': mention ? 'true' : undefined,
+      'aria-controls': mention ? listId : undefined,
+      'aria-activedescendant': activeId,
+    };
+    for (const [name, attribute] of Object.entries(attributes)) {
+      if (attribute === undefined) {
+        input.removeAttribute(name);
+      } else {
+        input.setAttribute(name, attribute);
+      }
+    }
+  }, [mention, activeId, listId]);
+
+  // Keep the highlighted user in view when the arrow keys move past the
+  // visible part of the list.
+  useEffect(() => {
+    if (activeId) {
+      document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [activeId]);
+
+  const helperId = `${id}-helper-text`;
+
   let status: string | undefined;
   if (noRoom) {
     status = 'Not enough room for this mention';
@@ -176,109 +214,114 @@ export const MentionTextField = ({
   }
 
   return (
-    <>
-      <TextField
-        {...textFieldProps}
-        variant="outlined"
-        fullWidth
-        multiline
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      ref={rootRef}
+      onKeyDown={handleKeyDown}
+      onSelect={() => {
+        const input = inputRef.current;
+        if (input) {
+          updateMention(input.value, input.selectionStart);
+        }
+      }}
+    >
+      <TextAreaField
+        id={id}
+        label={label}
+        placeholder={placeholder}
+        rows={minRows}
         value={value}
-        inputRef={inputRef}
-        onChange={event => {
-          const text = event.target.value;
+        isDisabled={disabled}
+        isRequired={required}
+        isInvalid={error}
+        aria-describedby={helperText ? helperId : undefined}
+        onChange={text => {
           if (maxLength !== undefined && text.length > maxLength) {
             return;
           }
           onChange(text);
-          updateMention(text, event.target.selectionStart);
-        }}
-        onSelect={() => {
-          const input = inputRef.current;
-          if (input) {
-            updateMention(input.value, input.selectionStart);
-          }
+          updateMention(text, inputRef.current?.selectionStart ?? null);
         }}
         onBlur={close}
-        onKeyDown={handleKeyDown}
-        inputProps={{
-          // Only a combobox while suggesting, so it reads as a text box.
-          role: mention ? 'combobox' : undefined,
-          'aria-autocomplete': mention ? 'list' : undefined,
-          'aria-expanded': mention ? true : undefined,
-          'aria-controls': mention ? listId : undefined,
-          'aria-activedescendant':
-            mention && active
-              ? `${listId}-${users.indexOf(active)}`
-              : undefined,
-        }}
       />
-      <Popper
-        open={Boolean(mention)}
-        anchorEl={inputRef.current}
-        placement="bottom-start"
-        className={classes.popper}
-        style={{ width: inputRef.current?.clientWidth }}
+      {helperText && (
+        <Text id={helperId} as="p" variant="body-small" color="danger">
+          {helperText}
+        </Text>
+      )}
+      <Popover
+        triggerRef={inputRef}
+        isOpen={Boolean(mention)}
+        onOpenChange={open => !open && close()}
+        isNonModal
+        hideArrow
+        placement="bottom start"
+        className={styles.popover}
+        // Keep focus, and the caret, in the text field.
+        onMouseDown={event => event.preventDefault()}
       >
-        <Paper
-          elevation={8}
-          // Keep focus, and the caret, in the text field.
-          onMouseDown={event => event.preventDefault()}
-        >
-          <List
+        <>
+          <ul
             id={listId}
             role="listbox"
             aria-label="Users to mention"
-            className={classes.options}
-            disablePadding={users.length === 0}
+            className={users.length ? styles.options : undefined}
+            hidden={users.length === 0}
           >
             {users.map((user, index) => {
               const entityRef = stringifyEntityRef(user);
               const profile = (user as UserEntity).spec?.profile;
               return (
-                <ListItem
+                // The text field keeps focus and handles the keys.
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                <li
                   key={entityRef}
                   id={`${listId}-${index}`}
-                  button
-                  dense
                   role="option"
-                  selected={user === active}
                   aria-selected={user === active}
+                  className={styles.option}
                   onClick={() => insert(user)}
+                  // Hovering moves the one highlight, so Enter picks what
+                  // the pointer is on.
+                  onMouseMove={() => setHighlighted(index)}
                 >
-                  <ListItemAvatar>
-                    <Avatar src={profile?.picture} className={classes.avatar}>
-                      {user.metadata.name.charAt(0).toUpperCase()}
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={
+                  <Avatar
+                    size="small"
+                    purpose="decoration"
+                    src={profile?.picture ?? ''}
+                    name={profile?.displayName ?? user.metadata.name}
+                  />
+                  <Flex direction="column" gap="0.5">
+                    <Text variant="body-medium">
                       <EntityDisplayName
                         entityRef={entityRef}
                         hideIcon
                         disableTooltip
                       />
-                    }
-                    secondary={
-                      profile?.displayName || user.metadata.title
-                        ? user.metadata.name
-                        : undefined
-                    }
-                  />
-                </ListItem>
+                    </Text>
+                    {(profile?.displayName || user.metadata.title) && (
+                      <Text variant="body-small" color="secondary">
+                        {user.metadata.name}
+                      </Text>
+                    )}
+                  </Flex>
+                </li>
               );
             })}
-          </List>
+          </ul>
           {status && (
-            <Typography
-              variant="body2"
+            <Text
+              as="p"
+              variant="body-small"
+              color="secondary"
               role="status"
-              className={classes.status}
+              className={styles.status}
             >
               {status}
-            </Typography>
+            </Text>
           )}
-        </Paper>
-      </Popper>
-    </>
+        </>
+      </Popover>
+    </div>
   );
 };

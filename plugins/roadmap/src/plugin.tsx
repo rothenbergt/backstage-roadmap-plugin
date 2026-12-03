@@ -1,13 +1,10 @@
 import {
+  coreApis,
   createFrontendPlugin,
   PageBlueprint,
   ApiBlueprint,
 } from '@backstage/frontend-plugin-api';
-import {
-  discoveryApiRef,
-  fetchApiRef,
-  identityApiRef,
-} from '@backstage/core-plugin-api';
+import { RiRoadMapLine } from '@remixicon/react';
 import { SearchResultListItemBlueprint } from '@backstage/plugin-search-react/alpha';
 import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { rootRouteRef } from './routes';
@@ -19,9 +16,9 @@ const roadmapApi = ApiBlueprint.make({
     defineParams({
       api: roadmapApiRef,
       deps: {
-        discoveryApi: discoveryApiRef,
-        fetchApi: fetchApiRef,
-        identityApi: identityApiRef,
+        discoveryApi: coreApis.discovery,
+        fetchApi: coreApis.fetch,
+        identityApi: coreApis.identity,
       },
       factory: ({ discoveryApi, fetchApi, identityApi }) =>
         new RoadmapApiClient({ discoveryApi, fetchApi, identityApi }),
@@ -61,6 +58,8 @@ const roadmapHomeWidget = HomePageWidgetBlueprint.make({
  */
 export const roadmapPlugin = createFrontendPlugin({
   pluginId: 'roadmap',
+  title: 'Roadmap',
+  icon: <RiRoadMapLine />,
   extensions: [
     roadmapPage,
     roadmapApi,
