@@ -15,8 +15,9 @@ import { makeStyles } from '@material-ui/core/styles';
 import { useApi } from '@backstage/core-plugin-api';
 import { toastApiRef } from '@backstage/frontend-plugin-api';
 import { useCreateFeature } from '../../hooks';
-import { StatusChip, VoteButton } from '../../components';
+import { MentionTextField, StatusChip, VoteButton } from '../../components';
 import { useSimilarFeatures } from './useSimilarFeatures';
+import { humanizeUserMentions } from '@rothenbergt/backstage-plugin-roadmap-common';
 
 const TITLE_MAX_LENGTH = 100;
 
@@ -214,7 +215,7 @@ export const CreateFeatureModal = ({
                       component="div"
                       className={classes.similarDescription}
                     >
-                      {feature.description}
+                      {humanizeUserMentions(feature.description)}
                     </Typography>
                   </Collapse>
                 </div>
@@ -222,18 +223,15 @@ export const CreateFeatureModal = ({
             </div>
           )}
 
-          <TextField
+          <MentionTextField
             id="create-feature-description"
             label="Description"
-            variant="outlined"
             value={description}
-            onChange={e => setDescription(e.target.value)}
-            fullWidth
-            multiline
+            onChange={setDescription}
             minRows={4}
             required
             disabled={isPending}
-            placeholder="Describe the feature and why it would be valuable"
+            placeholder="Describe the feature and why it would be valuable, or type @ to mention someone"
           />
 
           <Box>

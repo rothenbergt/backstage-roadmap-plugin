@@ -1,5 +1,9 @@
 import { MiddlewareFactory } from '@backstage/backend-defaults/rootHttpRouter';
-import { CacheService, LoggerService } from '@backstage/backend-plugin-api';
+import {
+  AuthService,
+  CacheService,
+  LoggerService,
+} from '@backstage/backend-plugin-api';
 import { Config } from '@backstage/config';
 import express from 'express';
 import Router from 'express-promise-router';
@@ -13,6 +17,7 @@ import {
   UserInfoService,
   PermissionsService,
 } from '@backstage/backend-plugin-api';
+import { CatalogService } from '@backstage/plugin-catalog-node';
 import { NotificationService } from '@backstage/plugin-notifications-node';
 import { EventsService } from '@backstage/plugin-events-node';
 import { SignalsService } from '@backstage/plugin-signals-node';
@@ -43,6 +48,10 @@ export interface RouterOptions {
   events?: EventsService;
   /** Optional: open boards refresh live when signals are available. */
   signals?: SignalsService;
+  /** Optional: without it, mentions are not checked and notify nobody. */
+  catalog?: CatalogService;
+  /** Optional: with the catalog, notifications use display names. */
+  auth?: AuthService;
 }
 
 /**

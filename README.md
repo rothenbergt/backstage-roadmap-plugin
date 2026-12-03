@@ -128,11 +128,15 @@ If the [Backstage notifications plugin](https://backstage.io/docs/notifications/
 | A feature's status changes    | The feature's author             | `status-changes` |
 | Someone comments on a feature | The feature's author             | `comments`       |
 | A new feature is suggested    | Everyone in `roadmap.adminUsers` | `new-features`   |
+| Someone mentions a user       | The mentioned user               | `mentions`       |
 
 Details worth knowing:
 
 - Users are never notified about their own actions (an admin moving their own suggestion, an author commenting on their own feature, etc.).
 - Each event uses its own topic, so users can mute individual topics (or the whole roadmap plugin) in their Backstage notification settings. No custom settings needed.
+- Typing `@` in a comment or a feature description suggests users from the catalog. Only mentioned users that exist in the catalog are notified, at most 10 per comment or description. A mentioned author gets the mention in place of the usual comment notification, and editing a description only notifies people the edit added.
+- Repeat notifications for the same feature replace the earlier one, so five comments on a suggestion show as one unread notification, not five. The same goes for status changes and mentions.
+- Notifications use the acting user's display name from the catalog, and fall back to the username.
 - Notification links point at `/roadmap?feature=<id>`, which opens the feature's details drawer directly.
 
 #### Why new-suggestion recipients come from config, not the permission framework
@@ -278,6 +282,7 @@ By default, the plugin stores data in a plugin database. You can optionally use 
 GitLab mode treats issues as the source of truth, which comes with a few deliberate boundaries:
 
 - Features, votes, and comments created through the plugin carry the real Backstage user (embedded in hidden tags), so attribution is exact. Issues created directly in GitLab show their GitLab username as a best-effort author instead.
+- Mentions are saved in GitLab as inline code with a hidden marker, so GitLab does not ping its own users. Only mentions written through the plugin send notifications, not text typed directly in GitLab.
 - Vote counts are derived from hidden marker notes, so loading the board enumerates notes per issue (softened by a short cache). This works well for modest roadmaps, but if you expect many hundreds of features with heavy voting, the database datasource is the better fit.
 - Vote tallies are eventually consistent under concurrent voting. Duplicate markers from simultaneous toggles are cleaned up on the next unvote.
 

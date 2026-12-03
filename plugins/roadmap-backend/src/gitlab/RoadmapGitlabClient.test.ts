@@ -125,6 +125,32 @@ afterAll(() => server.close());
 
 describe('RoadmapGitlabClient', () => {
   describe('addFeature', () => {
+    it('stores mentions in the description as inline code', async () => {
+      const client = createClient();
+
+      let postedDescription: string | undefined;
+      server.use(
+        http.post(issuesUrl, async ({ request }) => {
+          const body = (await request.json()) as Record<string, any>;
+          postedDescription = body.description;
+          return HttpResponse.json(
+            makeIssue({ description: body.description }),
+          );
+        }),
+      );
+
+      const feature = await client.addFeature({
+        title: 'Test Feature',
+        description: 'Idea from @user:default/jane',
+        author: 'user:default/jdoe',
+      });
+
+      expect(postedDescription).toBe(
+        '<!-- backstage-author:user:default/jdoe -->\nIdea from `@user:default/jane`<!-- mention -->',
+      );
+      expect(feature.description).toBe('Idea from @user:default/jane');
+    });
+
     it('creates a GitLab issue with roadmap labels', async () => {
       const client = createClient();
 
@@ -342,6 +368,32 @@ describe('RoadmapGitlabClient', () => {
       expect(comment.text).toBe('Great idea!');
     });
 
+    it('stores mentions as inline code so GitLab does not ping its own users', async () => {
+      const cache = createMockCache();
+      seedIidCache(cache, 1);
+      const client = createClient(cache);
+      let postedBody: string | undefined;
+
+      server.use(
+        http.post(notesUrl(1), async ({ request }) => {
+          const body = (await request.json()) as Record<string, any>;
+          postedBody = body.body;
+          return HttpResponse.json(makeNote({ id: 201, body: body.body }));
+        }),
+      );
+
+      const comment = await client.addComment({
+        featureId: '1',
+        text: 'cc @user:default/jane',
+        author: 'user:default/jdoe',
+      });
+
+      expect(postedBody).toBe(
+        '<!-- author:user:default/jdoe -->\ncc `@user:default/jane`<!-- mention -->',
+      );
+      expect(comment.text).toBe('cc @user:default/jane');
+    });
+
     it('does not embed author tag when author is not provided', async () => {
       const cache = createMockCache();
       seedIidCache(cache, 1);
@@ -367,6 +419,33 @@ describe('RoadmapGitlabClient', () => {
   });
 
   describe('getCommentsByFeatureId', () => {
+    it('restores stored mentions and leaves code a user typed alone', async () => {
+      const cache = createMockCache();
+      seedIidCache(cache, 1);
+      const client = createClient(cache);
+
+      server.use(
+        http.get(issueUrl(1), () => HttpResponse.json(makeIssue())),
+        http.get(notesUrl(1), () =>
+          HttpResponse.json(
+            [
+              makeNote({
+                id: 1,
+                body: 'cc `@user:default/jane`<!-- mention --> not `@user:default/bob`',
+              }),
+            ],
+            { headers: { 'x-next-page': '' } },
+          ),
+        ),
+      );
+
+      const comments = await client.getCommentsByFeatureId('1');
+
+      expect(comments[0].text).toBe(
+        'cc @user:default/jane not `@user:default/bob`',
+      );
+    });
+
     it('filters out system notes and vote markers', async () => {
       const cache = createMockCache();
       seedIidCache(cache, 1);

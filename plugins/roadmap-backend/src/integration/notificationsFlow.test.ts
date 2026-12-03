@@ -17,6 +17,17 @@ const notificationsBackend =
 
 const ALICE = 'user:default/alice';
 const ADMIN = 'user:default/admin';
+const BOB = 'user:default/bob';
+const CAROL = 'user:default/carol';
+const DAVE = 'user:default/dave';
+const GHOST = 'user:default/ghost';
+
+const userEntity = (ref: string) => ({
+  apiVersion: 'backstage.io/v1alpha1',
+  kind: 'User',
+  metadata: { name: ref.split('/')[1], namespace: 'default' },
+  spec: ref === CAROL ? { profile: { displayName: 'Carol Diaz' } } : {},
+});
 
 /**
  * Notifications flow: the real roadmap backend and the real notifications
@@ -32,7 +43,9 @@ describe('notifications flow (real notifications backend)', () => {
       features: [
         roadmapPlugin,
         notificationsBackend,
-        catalogServiceMock.factory(),
+        catalogServiceMock.factory({
+          entities: [ALICE, ADMIN, BOB, CAROL, DAVE].map(userEntity),
+        }),
         // Allow-all permission framework so non-admin users can create
         // features; admin rights still come from roadmap.adminUsers
         mockServices.permissions.factory({ result: AuthorizeResult.ALLOW }),
@@ -122,6 +135,14 @@ describe('notifications flow (real notifications backend)', () => {
       ]),
     );
 
+    // Scoped per feature, so a second comment replaces the first notification
+    expect(aliceNotifications.map(n => n.payload.scope)).toEqual(
+      expect.arrayContaining([
+        `feature:${feature.id}:status`,
+        `feature:${feature.id}:comments`,
+      ]),
+    );
+
     // Every notification deep-links to the feature
     for (const notification of aliceNotifications) {
       expect(notification.payload.link).toContain(
@@ -134,5 +155,55 @@ describe('notifications flow (real notifications backend)', () => {
       .get('/api/notifications')
       .set('Authorization', mockCredentials.user.header(ADMIN));
     expect(adminFeedAfter.body.notifications).toHaveLength(1);
+  });
+
+  it('notifies mentioned users once, and only new mentions on an edit', async () => {
+    // Carol suggests a feature, mentioning Bob and someone who does not exist
+    const createRes = await request(server)
+      .post('/api/roadmap/features')
+      .set('Authorization', mockCredentials.user.header(CAROL))
+      .send({
+        title: 'Audit log',
+        description: `Idea from @${BOB} and @${GHOST}`,
+      });
+    expect(createRes.status).toBe(201);
+    const feature = createRes.body;
+
+    const [bobMention] = await pollFeed(BOB, 1);
+    expect(bobMention.payload).toMatchObject({
+      title: 'Carol Diaz mentioned you on "Audit log"',
+      link: expect.stringContaining(`/roadmap?feature=${feature.id}`),
+      topic: 'mentions',
+    });
+
+    // Bob comments, mentioning Carol (the author) and himself
+    const commentRes = await request(server)
+      .post('/api/roadmap/comments')
+      .set('Authorization', mockCredentials.user.header(BOB))
+      .send({ featureId: feature.id, text: `@${CAROL} and @${BOB} agree` });
+    expect(commentRes.status).toBe(201);
+
+    // Carol gets the mention in place of the usual new-comment notification
+    const carolFeed = await pollFeed(CAROL, 1);
+    expect(carolFeed.map(n => n.payload.title)).toEqual([
+      'bob mentioned you on "Audit log"',
+    ]);
+
+    // Carol edits the description, keeping Bob and adding Dave
+    const editRes = await request(server)
+      .put(`/api/roadmap/features/${feature.id}`)
+      .set('Authorization', mockCredentials.user.header(CAROL))
+      .send({ description: `Idea from @${BOB}, cc @${DAVE}` });
+    expect(editRes.status).toBe(200);
+
+    expect(await pollFeed(DAVE, 1)).toHaveLength(1);
+
+    // Bob was already mentioned there and mentioning himself never counted.
+    // A repeat would have replaced his notification and stamped it updated.
+    const bobFeed = await pollFeed(BOB, 1);
+    expect(bobFeed).toHaveLength(1);
+    expect(bobFeed[0].updated).toEqual(bobMention.updated);
+    // Nothing is stored for a user the catalog does not know
+    expect(await pollFeed(GHOST, 0)).toEqual([]);
   });
 });

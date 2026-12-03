@@ -1,12 +1,17 @@
 import express from 'express';
 import Router from 'express-promise-router';
 import { RouterOptions } from './router';
-import { FeatureStatus } from '@rothenbergt/backstage-plugin-roadmap-common';
+import {
+  Feature,
+  FeatureStatus,
+  findUserMentions,
+} from '@rothenbergt/backstage-plugin-roadmap-common';
 import { FeatureService } from '../services/FeatureService';
 import { PermissionService } from '../services/PermissionService';
 import { RoadmapNotificationService } from '../services/RoadmapNotificationService';
 import { RoadmapEventPublisher } from '../services/RoadmapEventPublisher';
 import { getAdminUsers } from '../config';
+import { MentionService } from '../services/MentionService';
 
 import {
   NotAllowedError,
@@ -28,11 +33,14 @@ export function featuresRouter(options: RouterOptions): express.Router {
     datasource,
   );
   const permissionService = new PermissionService(options);
+  const adminUsers = getAdminUsers(options.config);
   const roadmapNotifications = options.notifications
     ? new RoadmapNotificationService(
         options.notifications,
         logger,
-        getAdminUsers(options.config),
+        adminUsers,
+        options.catalog,
+        options.auth,
       )
     : undefined;
   const eventPublisher = new RoadmapEventPublisher(
@@ -40,6 +48,33 @@ export function featuresRouter(options: RouterOptions): express.Router {
     options.events,
     options.signals,
   );
+
+  const mentionService = new MentionService(logger, options.catalog);
+
+  // Fire-and-forget: the catalog lookup and the send may not fail the request.
+  const notifyDescriptionMentions = async (
+    req: express.Request,
+    feature: Feature,
+    actor: string,
+    alreadyTold: string[],
+  ) => {
+    const credentials = await options.httpAuth.credentials(req);
+    mentionService
+      .usersToNotify(feature.description, actor, credentials, alreadyTold)
+      .then(mentioned => {
+        roadmapNotifications?.notifyMentioned(
+          feature,
+          mentioned,
+          actor,
+          'description',
+        );
+      })
+      .catch(error => {
+        logger.warn(
+          `Failed to notify users mentioned in feature ${feature.id}: ${error}`,
+        );
+      });
+  };
 
   router.get('/board-config', async (_req, res, next) => {
     try {
@@ -74,6 +109,7 @@ export function featuresRouter(options: RouterOptions): express.Router {
       );
       roadmapNotifications?.notifyFeatureCreated(feature, username);
       eventPublisher.featureCreated(feature, username);
+      await notifyDescriptionMentions(req, feature, username, []);
       res.status(201).json(feature);
     } catch (error) {
       next(error);
@@ -201,14 +237,29 @@ export function featuresRouter(options: RouterOptions): express.Router {
       const username = await permissionService.getUsername(req);
       const isAdmin = await permissionService.isRoadmapAdmin(req, username);
 
+      let before: Feature | undefined;
       if (!isAdmin) {
-        await featureService.assertAuthorSuggestedOrNotFound(id, username);
+        before = await featureService.assertAuthorSuggestedOrNotFound(
+          id,
+          username,
+        );
+      } else if (description !== undefined) {
+        before = await featureService.getFeatureById(id);
       }
       const updated = await featureService.updateFeatureDetails(id, {
         title,
         description,
       });
       eventPublisher.featureUpdated(updated, username);
+      if (before && description !== undefined) {
+        // Only people added by this edit hear about it.
+        await notifyDescriptionMentions(
+          req,
+          updated,
+          username,
+          findUserMentions(before.description),
+        );
+      }
       res.status(200).json(updated);
     } catch (error) {
       next(error);

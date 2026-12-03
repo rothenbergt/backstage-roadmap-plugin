@@ -1,4 +1,5 @@
 import { mockServices } from '@backstage/backend-test-utils';
+import { CatalogService } from '@backstage/plugin-catalog-node';
 import { NotificationService } from '@backstage/plugin-notifications-node';
 import {
   Feature,
@@ -31,12 +32,12 @@ describe('RoadmapNotificationService', () => {
   });
 
   describe('notifyFeatureCreated', () => {
-    it('notifies admins, excluding the author', () => {
+    it('notifies admins, excluding the author', async () => {
       const service = makeService([
         'user:default/admin1',
         'user:default/alice',
       ]);
-      service.notifyFeatureCreated(feature, 'user:default/alice');
+      await service.notifyFeatureCreated(feature, 'user:default/alice');
       expect(send).toHaveBeenCalledTimes(1);
       expect(send).toHaveBeenCalledWith({
         recipients: { type: 'entity', entityRef: ['user:default/admin1'] },
@@ -48,13 +49,13 @@ describe('RoadmapNotificationService', () => {
       });
     });
 
-    it('skips when no admin recipients are configured', () => {
-      makeService([]).notifyFeatureCreated(feature, 'user:default/alice');
+    it('skips when no admin recipients are configured', async () => {
+      await makeService([]).notifyFeatureCreated(feature, 'user:default/alice');
       expect(send).not.toHaveBeenCalled();
     });
 
-    it('skips when the author is the only admin', () => {
-      makeService(['user:default/alice']).notifyFeatureCreated(
+    it('skips when the author is the only admin', async () => {
+      await makeService(['user:default/alice']).notifyFeatureCreated(
         feature,
         'user:default/alice',
       );
@@ -74,6 +75,7 @@ describe('RoadmapNotificationService', () => {
         payload: expect.objectContaining({
           title: `Your roadmap suggestion moved to ${FeatureStatus.Planned}`,
           topic: 'status-changes',
+          scope: 'feature:42:status',
           link: '/roadmap?feature=42',
         }),
       });
@@ -90,32 +92,118 @@ describe('RoadmapNotificationService', () => {
   });
 
   describe('notifyCommentAdded', () => {
-    it('notifies the feature author about new comments', () => {
-      makeService().notifyCommentAdded(feature, 'user:default/bob');
+    it('notifies the feature author about new comments', async () => {
+      await makeService().notifyCommentAdded(feature, 'user:default/bob');
       expect(send).toHaveBeenCalledWith({
         recipients: { type: 'entity', entityRef: 'user:default/alice' },
         payload: expect.objectContaining({
           title: 'New comment on "Dark mode"',
           topic: 'comments',
+          scope: 'feature:42:comments',
         }),
       });
     });
 
-    it('does not notify authors about their own comments', () => {
-      makeService().notifyCommentAdded(feature, 'user:default/alice');
+    it('does not notify authors about their own comments', async () => {
+      await makeService().notifyCommentAdded(feature, 'user:default/alice');
       expect(send).not.toHaveBeenCalled();
     });
   });
 
   it('swallows send failures without throwing', async () => {
     send.mockRejectedValue(new Error('notifications backend unavailable'));
-    expect(() =>
-      makeService().notifyCommentAdded(feature, 'user:default/bob'),
-    ).not.toThrow();
+    await makeService().notifyCommentAdded(feature, 'user:default/bob');
     // Let the rejected promise settle; the failure is only logged.
     await new Promise(resolve => setImmediate(resolve));
     expect(logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('Failed to send roadmap notification'),
     );
+  });
+
+  describe('notifyMentioned', () => {
+    it('notifies the mentioned users', async () => {
+      await makeService().notifyMentioned(
+        feature,
+        ['user:default/bob', 'user:default/carol'],
+        'user:default/dave',
+        'comment',
+      );
+      expect(send).toHaveBeenCalledWith({
+        recipients: {
+          type: 'entity',
+          entityRef: ['user:default/bob', 'user:default/carol'],
+        },
+        payload: expect.objectContaining({
+          title: 'dave mentioned you on "Dark mode"',
+          link: '/roadmap?feature=42',
+          topic: 'mentions',
+          scope: 'feature:42:mentions',
+        }),
+      });
+    });
+
+    it('uses the display name from the catalog', async () => {
+      const catalog = {
+        getEntityByRef: jest.fn().mockResolvedValue({
+          spec: { profile: { displayName: 'Dave Lee' } },
+        }),
+      } as unknown as CatalogService;
+      const service = new RoadmapNotificationService(
+        notifications,
+        logger,
+        [],
+        catalog,
+        mockServices.auth(),
+      );
+      await service.notifyMentioned(
+        feature,
+        ['user:default/bob'],
+        'user:default/dave',
+        'comment',
+      );
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payload: expect.objectContaining({
+            title: 'Dave Lee mentioned you on "Dark mode"',
+          }),
+        }),
+      );
+    });
+
+    it('falls back to the username when the catalog lookup fails', async () => {
+      const catalog = {
+        getEntityByRef: jest.fn().mockRejectedValue(new Error('down')),
+      } as unknown as CatalogService;
+      const service = new RoadmapNotificationService(
+        notifications,
+        logger,
+        [],
+        catalog,
+        mockServices.auth(),
+      );
+      await service.notifyMentioned(
+        feature,
+        ['user:default/bob'],
+        'user:default/dave',
+        'comment',
+      );
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payload: expect.objectContaining({
+            title: 'dave mentioned you on "Dark mode"',
+          }),
+        }),
+      );
+    });
+
+    it('skips when nobody is mentioned', async () => {
+      await makeService().notifyMentioned(
+        feature,
+        [],
+        'user:default/dave',
+        'description',
+      );
+      expect(send).not.toHaveBeenCalled();
+    });
   });
 });

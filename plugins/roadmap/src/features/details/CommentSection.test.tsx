@@ -1,70 +1,59 @@
-import { fireEvent, waitFor } from '@testing-library/react';
-import { renderInTestApp } from '@backstage/test-utils';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TestApiProvider, renderInTestApp } from '@backstage/test-utils';
+import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { catalogApiRef } from '@backstage/plugin-catalog-react';
 import { CommentSection } from './CommentSection';
 
 const mockAddComment = jest.fn();
-const mockApi = {
-  getEntities: jest.fn(),
-  post: jest.fn(),
-};
-
-jest.mock('@backstage/core-plugin-api', () => ({
-  ...jest.requireActual('@backstage/core-plugin-api'),
-  useApi: () => mockApi,
-}));
-
 jest.mock('../../hooks', () => ({
+  ...jest.requireActual('../../hooks'),
   useComments: () => ({ data: [], isLoading: false }),
   useAddComment: () => ({ mutate: mockAddComment, isPending: false }),
   useDeleteComment: () => ({ mutate: jest.fn(), isPending: false }),
 }));
 
-describe('CommentSection user mentions', () => {
-  beforeEach(() => {
-    mockAddComment.mockReset();
-    mockApi.getEntities.mockReset().mockResolvedValue({
-      items: [
-        {
-          apiVersion: 'backstage.io/v1alpha1',
-          kind: 'User',
-          metadata: { name: 'j.lestein', namespace: 'default' },
-          spec: { profile: { displayName: 'Joshua Stein' } },
-        },
-        {
-          apiVersion: 'backstage.io/v1alpha1',
-          kind: 'User',
-          metadata: { name: 'richbeck2', namespace: 'default' },
-          spec: { profile: { displayName: 'Richard Beck' } },
-        },
-      ],
-    });
-  });
+describe('CommentSection', () => {
+  it('posts a comment with the mentioned user', async () => {
+    const catalogApi = {
+      queryEntities: jest.fn().mockResolvedValue({
+        items: [
+          {
+            apiVersion: 'backstage.io/v1alpha1',
+            kind: 'User',
+            metadata: { name: 'j.lestein', namespace: 'default' },
+          },
+        ],
+        totalItems: 1,
+        pageInfo: {},
+      }),
+    };
 
-  it('filters catalog users and inserts a profile link when selected', async () => {
-    const { findByRole, getByLabelText, getByText, queryByText } =
-      await renderInTestApp(<CommentSection featureId="feature-1" />);
-    const input = getByLabelText('Add a comment');
-
-    fireEvent.change(input, {
-      target: { value: '@jos', selectionStart: 4 },
-    });
-
-    expect(await findByRole('option')).toHaveTextContent('j.lestein');
-    expect(getByText('Joshua Stein')).toBeInTheDocument();
-    expect(queryByText('Richard Beck')).not.toBeInTheDocument();
-    expect(mockApi.getEntities).toHaveBeenCalledWith(
-      expect.objectContaining({ filter: { kind: 'User' } }),
+    await renderInTestApp(
+      <TestApiProvider
+        apis={[
+          [catalogApiRef, catalogApi],
+          [toastApiRef, { post: jest.fn() }],
+        ]}
+      >
+        <QueryClientProvider client={new QueryClient()}>
+          <CommentSection featureId="feature-1" />
+        </QueryClientProvider>
+      </TestApiProvider>,
     );
 
-    fireEvent.click(await findByRole('option'));
-    expect(input).toHaveValue('[Joshua Stein](/catalog/user/j.lestein) ');
+    await userEvent.type(screen.getByLabelText('Add a comment'), '@jos');
+    await userEvent.click(await screen.findByRole('option'));
+    await userEvent.click(
+      screen.getByRole('button', { name: /post comment/i }),
+    );
 
-    fireEvent.submit(input.closest('form')!);
-    await waitFor(() => {
+    await waitFor(() =>
       expect(mockAddComment).toHaveBeenCalledWith(
-        '[Joshua Stein](/catalog/user/j.lestein) ',
+        '@user:default/j.lestein ',
         expect.objectContaining({ onSuccess: expect.any(Function) }),
-      );
-    });
+      ),
+    );
   });
 });

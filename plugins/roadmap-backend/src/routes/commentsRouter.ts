@@ -6,6 +6,7 @@ import { PermissionService } from '../services/PermissionService';
 import { RoadmapNotificationService } from '../services/RoadmapNotificationService';
 import { RoadmapEventPublisher } from '../services/RoadmapEventPublisher';
 import { getAdminUsers } from '../config';
+import { MentionService } from '../services/MentionService';
 import {
   InputError,
   NotAllowedError,
@@ -27,8 +28,11 @@ export function commentsRouter(options: RouterOptions): express.Router {
         options.notifications,
         logger,
         getAdminUsers(options.config),
+        options.catalog,
+        options.auth,
       )
     : undefined;
+  const mentionService = new MentionService(logger, options.catalog);
   const eventPublisher = new RoadmapEventPublisher(
     logger,
     options.events,
@@ -47,21 +51,35 @@ export function commentsRouter(options: RouterOptions): express.Router {
         author: username,
       });
 
-      if (roadmapNotifications) {
-        // Fire-and-forget: neither the feature lookup nor the send may fail
-        // the comment request.
-        db.getFeatureById(comment.featureId)
-          .then(feature =>
-            roadmapNotifications.notifyCommentAdded(feature, username),
-          )
-          .catch(error => {
-            logger.warn(
-              `Failed to send comment notification for feature ${featureId}: ${error}`,
-            );
-          });
-      }
-
       eventPublisher.commentAdded(comment, username);
+
+      // Fire-and-forget: neither the lookups nor the sends may fail the
+      // comment request.
+      const credentials = await options.httpAuth.credentials(req);
+      mentionService
+        .usersToNotify(comment.text, username, credentials)
+        .then(async mentioned => {
+          if (!roadmapNotifications) {
+            return;
+          }
+          const feature = await db.getFeatureById(comment.featureId);
+          // A mentioned author gets the mention, not a second notification.
+          if (!mentioned.includes(feature.author.toLocaleLowerCase('en-US'))) {
+            roadmapNotifications.notifyCommentAdded(feature, username);
+          }
+          roadmapNotifications.notifyMentioned(
+            feature,
+            mentioned,
+            username,
+            'comment',
+          );
+        })
+        .catch(error => {
+          logger.warn(
+            `Failed to send comment notification for feature ${featureId}: ${error}`,
+          );
+        });
+
       res.status(201).json(comment);
     } catch (error) {
       next(error);

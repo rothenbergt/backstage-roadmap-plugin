@@ -4,6 +4,7 @@ import {
   NewFeature,
   Feature,
   FeatureStatus,
+  replaceUserMentions,
 } from '@rothenbergt/backstage-plugin-roadmap-common';
 import { RoadmapDatasource } from '../types';
 import { NotFoundError, ServiceUnavailableError } from '@backstage/errors';
@@ -47,6 +48,26 @@ interface GitLabNote {
   updated_at: string;
 }
 
+// GitLab reads `@user` as one of its own accounts and would ping it, so
+// mentions are stored as inline code there and turned back when read. The
+// hidden marker tells them apart from code a user typed themselves.
+const GITLAB_MENTION_MARKER = '<!-- mention -->';
+const GITLAB_MENTION_RE = new RegExp(
+  `\`(@user:[^\`\\s]+)\`${GITLAB_MENTION_MARKER}`,
+  'g',
+);
+
+function escapeMentionsForGitLab(text: string): string {
+  return replaceUserMentions(
+    text,
+    ref => `\`@${ref}\`${GITLAB_MENTION_MARKER}`,
+  );
+}
+
+function restoreMentionsFromGitLab(text: string): string {
+  return text.replace(GITLAB_MENTION_RE, '$1');
+}
+
 function formatStatusAsGitLabLabel(status: FeatureStatus): string {
   return `${ROADMAP_SCOPE_LABEL}${status}`;
 }
@@ -82,9 +103,11 @@ function mapGitLabIssueToFeature(
   return {
     id: String(issue.id),
     title: issue.title,
-    description: authorMatch
-      ? rawDescription.replace(ISSUE_AUTHOR_TAG_RE, '')
-      : rawDescription,
+    description: restoreMentionsFromGitLab(
+      authorMatch
+        ? rawDescription.replace(ISSUE_AUTHOR_TAG_RE, '')
+        : rawDescription,
+    ),
     status: extractStatusFromLabels(issue.labels ?? []),
     votes: voteCount ?? issue.upvotes ?? 0,
     // Issues created by this plugin carry the real Backstage author in a
@@ -103,7 +126,9 @@ function mapGitLabNoteToComment(note: GitLabNote, featureId: string): Comment {
     id: String(note.id),
     author: authorMatch ? authorMatch[1] : note.author?.username ?? '',
     featureId,
-    text: authorMatch ? body.replace(AUTHOR_TAG_RE, '') : body,
+    text: restoreMentionsFromGitLab(
+      authorMatch ? body.replace(AUTHOR_TAG_RE, '') : body,
+    ),
     createdAt: toIsoUtc(note.created_at),
     updatedAt: toIsoUtc(note.updated_at),
   };
@@ -127,7 +152,7 @@ function parseUsernameFromEntityRef(userEntityRef: string): string {
 }
 
 function buildAuthorTaggedBody(authorRef: string, text: string): string {
-  return `<!-- author:${authorRef} -->\n${text}`;
+  return `<!-- author:${authorRef} -->\n${escapeMentionsForGitLab(text)}`;
 }
 
 function buildVoteMarker(voterRef: string): string {
@@ -138,7 +163,9 @@ function buildIssueAuthorTaggedDescription(
   authorRef: string,
   description: string,
 ): string {
-  return `<!-- backstage-author:${authorRef} -->\n${description}`;
+  return `<!-- backstage-author:${authorRef} -->\n${escapeMentionsForGitLab(
+    description,
+  )}`;
 }
 
 function convertIssuesToFeatures(
@@ -164,7 +191,7 @@ function filterUserComments(notes: GitLabNote[]): GitLabNote[] {
 function buildCommentBody(comment: NewComment): string {
   return comment.author
     ? buildAuthorTaggedBody(comment.author, comment.text)
-    : comment.text;
+    : escapeMentionsForGitLab(comment.text);
 }
 
 function buildNewRoadmapIssuePayload(
