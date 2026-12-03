@@ -1,12 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  ButtonLink,
-  Flex,
-  Link,
-  Skeleton,
-  Text,
-  ToggleButton,
-} from '@backstage/ui';
+import { Button, ButtonLink, Flex, Link, Skeleton, Text } from '@backstage/ui';
 import { RiThumbUpFill, RiThumbUpLine } from '@remixicon/react';
 import { ResponseErrorPanel } from '@backstage/core-components';
 import { useRouteRef } from '@backstage/core-plugin-api';
@@ -58,6 +51,12 @@ const FeatureList = (props: RoadmapHomeWidgetSettings) => {
   }, [features, votedBefore, statuses, sort, limit]);
 
   const handleVote = (id: string, hasVoted: boolean) => {
+    // Ignore presses while a toggle is in flight so a double click cannot
+    // race two overlapping requests. The button stays enabled, so it keeps
+    // keyboard focus.
+    if (isPending) {
+      return;
+    }
     setVotedBefore(prev => (id in prev ? prev : { ...prev, [id]: hasVoted }));
     toggleVote(id);
   };
@@ -88,42 +87,38 @@ const FeatureList = (props: RoadmapHomeWidgetSettings) => {
   return (
     <ul className={styles.list}>
       {shown.map(({ id, title, status, votes, hasVoted }) => (
-        <li key={id}>
-          <Flex align="center" gap="3" py="1">
-            {/* A sibling of the link, not a child, so voting never navigates */}
-            <ToggleButton
-              size="small"
-              className={styles.vote}
-              isSelected={hasVoted}
-              onChange={() => handleVote(id, hasVoted)}
-              aria-label={`${
-                hasVoted ? 'Remove vote from' : 'Vote for'
-              } ${title}, ${votes} votes`}
-              // Ignore clicks while a toggle is in flight so a double click
-              // cannot race two overlapping requests
-              isDisabled={isPending}
-              iconStart={hasVoted ? <RiThumbUpFill /> : <RiThumbUpLine />}
-            >
-              {votes}
-            </ToggleButton>
-            <Link
-              href={`${roadmapLink()}?feature=${encodeURIComponent(id)}`}
-              color="primary"
-              truncate
-              title={title}
-              className={styles.link}
-            >
-              {title}
-            </Link>
-            <Flex align="center" gap="2" className={styles.status}>
-              <span
-                className={styles.statusDot}
-                style={{ backgroundColor: statusColors[status] }}
-              />
-              <Text variant="body-small" color="secondary">
-                {status}
-              </Text>
-            </Flex>
+        <li key={id} className={styles.row}>
+          {/* A sibling of the link, not a child, so voting never navigates */}
+          <Button
+            size="small"
+            variant="tertiary"
+            className={styles.vote}
+            aria-pressed={hasVoted}
+            aria-label={`${
+              hasVoted ? 'Remove vote from' : 'Vote for'
+            } ${title}, ${votes} votes`}
+            onPress={() => handleVote(id, hasVoted)}
+            iconStart={hasVoted ? <RiThumbUpFill /> : <RiThumbUpLine />}
+          >
+            {votes}
+          </Button>
+          <Link
+            href={`${roadmapLink()}?feature=${encodeURIComponent(id)}`}
+            color="primary"
+            truncate
+            title={title}
+            className={styles.link}
+          >
+            {title}
+          </Link>
+          <Flex align="center" gap="2" className={styles.status}>
+            <span
+              className={styles.statusDot}
+              style={{ backgroundColor: statusColors[status] }}
+            />
+            <Text variant="body-small" color="secondary">
+              {status}
+            </Text>
           </Flex>
         </li>
       ))}

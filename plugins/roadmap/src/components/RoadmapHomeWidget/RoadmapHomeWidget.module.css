@@ -4,9 +4,42 @@
   padding: 0;
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--bui-space-2);
+  padding: var(--bui-space-1) var(--bui-space-2);
+  border-radius: var(--bui-radius-3);
+}
+
+.row:hover {
+  background-color: var(--bui-bg-neutral-2);
+}
+
+/* Quiet until voted: muted icon and count, accent colour once voted. Same
+   width for any count, so the titles line up. */
+.vote {
+  min-width: var(--bui-space-13);
+  color: var(--bui-fg-secondary);
+}
+
+.vote :global(.bui-ButtonContent) {
+  justify-content: flex-start;
+}
+
+.vote[aria-pressed='true'] {
+  color: var(--bui-accent-bg);
+}
+
+/* Plain text until hovered */
 .link {
   flex: 1;
   min-width: 0;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
 }
 
 /* Fixed width so the dots line up in a column across rows */
@@ -25,9 +58,4 @@
 
 .action {
   margin-left: auto;
-}
-
-/* Same width for any count, so the titles line up */
-.vote {
-  min-width: var(--bui-space-14);
 }
