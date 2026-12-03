@@ -17,8 +17,8 @@ const queryClient = new QueryClient({
 });
 
 // The board reads the `feature` search param through react-router, so the page
-// declares its router explicitly. Outside the new frontend system (the legacy
-// dev app, unit tests) the adapter just renders its children.
+// declares its router explicitly. Outside a new frontend system app (unit
+// tests, legacy apps) the adapter just renders its children.
 export const WrappedRoadmapComponent = () => {
   return createElement(
     ReactRouterV6PageRouter,
