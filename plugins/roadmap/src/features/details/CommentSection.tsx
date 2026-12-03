@@ -16,8 +16,7 @@ import {
 import { RiDeleteBinLine, RiSendPlaneLine } from '@remixicon/react';
 import { Progress } from '@backstage/core-components';
 import { parseEntityRef } from '@backstage/catalog-model';
-import { useApi } from '@backstage/core-plugin-api';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
 import styles from './CommentSection.module.css';
 
@@ -31,7 +30,7 @@ export const CommentSection = ({
   featureId,
   canDeleteComments = false,
 }: CommentSectionProps) => {
-  const toastApi = useApi(toastApiRef);
+  const toastApi = useApi(coreApis.toast);
   const { data: comments, isLoading, error } = useComments(featureId);
   const {
     mutate: addComment,

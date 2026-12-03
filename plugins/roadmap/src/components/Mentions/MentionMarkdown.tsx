@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { MarkdownContent } from '@backstage/core-components';
-import { useApiHolder } from '@backstage/core-plugin-api';
+import { useApiHolder } from '@backstage/frontend-plugin-api';
 import {
   entityPresentationApiRef,
   useEntityRefLink,

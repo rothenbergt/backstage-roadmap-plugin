@@ -36,8 +36,7 @@ import {
 } from '@rothenbergt/backstage-plugin-roadmap-common';
 import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
 import { Progress, ResponseErrorPanel } from '@backstage/core-components';
-import { useApi, identityApiRef } from '@backstage/core-plugin-api';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
 import styles from './FeatureDetailsDrawer.module.css';
 
@@ -79,8 +78,8 @@ export const FeatureDetailsDrawer = ({
   onClose,
   capabilities: capabilitiesProp,
 }: FeatureDetailsDrawerProps) => {
-  const toastApi = useApi(toastApiRef);
-  const identityApi = useApi(identityApiRef);
+  const toastApi = useApi(coreApis.toast);
+  const identityApi = useApi(coreApis.identity);
   const caps = capabilitiesProp ?? defaultCapabilities;
   const [userEntityRef, setUserEntityRef] = useState<string | undefined>();
   const [editingDetails, setEditingDetails] = useState(false);

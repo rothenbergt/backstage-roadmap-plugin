@@ -9,8 +9,7 @@ import {
   Text,
   TextField,
 } from '@backstage/ui';
-import { useApi } from '@backstage/core-plugin-api';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { useCreateFeature } from '../../hooks';
 import { MentionTextField, StatusChip, VoteButton } from '../../components';
 import { useSimilarFeatures } from './useSimilarFeatures';
@@ -28,7 +27,7 @@ export const CreateFeatureModal = ({
   open,
   onClose,
 }: CreateFeatureModalProps) => {
-  const toastApi = useApi(toastApiRef);
+  const toastApi = useApi(coreApis.toast);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   // Clicking a similar suggestion expands it in place instead of opening

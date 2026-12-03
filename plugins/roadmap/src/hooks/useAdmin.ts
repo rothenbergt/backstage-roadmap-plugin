@@ -1,4 +1,4 @@
-import { useApi } from '@backstage/core-plugin-api';
+import { useApi } from '@backstage/frontend-plugin-api';
 import { roadmapApiRef } from '../api';
 import { useQuery } from '@tanstack/react-query';
 

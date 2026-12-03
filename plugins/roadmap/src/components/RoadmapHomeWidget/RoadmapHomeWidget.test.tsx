@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TestApiProvider, renderInTestApp } from '@backstage/test-utils';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { coreApis } from '@backstage/frontend-plugin-api';
 import {
   Feature,
   FeatureStatus,
@@ -76,7 +76,7 @@ const renderWidget = async (
     <TestApiProvider
       apis={[
         [roadmapApiRef, api],
-        [toastApiRef, { post: jest.fn() }],
+        [coreApis.toast, { post: jest.fn() }],
       ]}
     >
       <Content {...settings} />
