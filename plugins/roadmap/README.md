@@ -5,7 +5,7 @@ The frontend for the [Backstage Roadmap Plugin](https://github.com/rothenbergt/b
 ## Features
 
 - Visual roadmap board with configurable columns
-- Voting, comments, and a suggestion form
+- Voting, comments with `@` mentions, and a suggestion form
 - Deep links: `/roadmap?feature=<id>` opens a feature's details drawer directly
 - Live board updates via Backstage signals when installed (votes and status changes appear without a refresh)
 - Admin actions (status changes, edits, reordering) gated by the permission framework or a config list

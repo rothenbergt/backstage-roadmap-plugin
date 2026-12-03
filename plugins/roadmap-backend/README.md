@@ -23,7 +23,8 @@ This plugin follows a layered architecture with clear separation of concerns:
   - **VoteService**: Vote toggling and counting
   - **PermissionService**: Authorization and permission checks
   - **RoadmapEventPublisher**: Publishes every mutation to the Backstage events bus and broadcasts signals for live board updates (both optional and fire-and-forget; a missing events or signals service never fails a request)
-  - **RoadmapNotificationService**: Sends Backstage notifications for status changes, comments, and new suggestions
+  - **RoadmapNotificationService**: Sends Backstage notifications for status changes, comments, new suggestions, and mentions
+  - **MentionService**: Finds the mentioned users that exist in the catalog and should be notified
 
 ### 3. Route Layer
 

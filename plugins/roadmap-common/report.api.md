@@ -89,6 +89,15 @@ export enum FeatureStatus {
 }
 
 // @public
+export function findUserMentions(text: string): string[];
+
+// @public
+export function formatUserMention(entityRef: string): string;
+
+// @public
+export function humanizeUserMentions(text: string): string;
+
+// @public
 export interface NewComment {
   // (undocumented)
   author?: string;
@@ -105,6 +114,12 @@ export interface NewFeature {
   // (undocumented)
   title: string;
 }
+
+// @public
+export function replaceUserMentions(
+  text: string,
+  replacer: (entityRef: string) => string,
+): string;
 
 // @public
 export const roadmapAdminPermission: BasicPermission;

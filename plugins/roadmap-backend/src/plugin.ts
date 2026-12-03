@@ -2,6 +2,7 @@ import {
   coreServices,
   createBackendPlugin,
 } from '@backstage/backend-plugin-api';
+import { catalogServiceRef } from '@backstage/plugin-catalog-node';
 import { notificationService } from '@backstage/plugin-notifications-node';
 import { eventsServiceRef } from '@backstage/plugin-events-node';
 import { signalsServiceRef } from '@backstage/plugin-signals-node';
@@ -31,12 +32,14 @@ export const roadmapPlugin = createBackendPlugin({
         database: coreServices.database,
         userInfo: coreServices.userInfo,
         httpAuth: coreServices.httpAuth,
+        auth: coreServices.auth,
         permissions: coreServices.permissions,
         permissionsRegistry: coreServices.permissionsRegistry,
         cache: coreServices.cache,
         notifications: notificationService,
         events: eventsServiceRef,
         signals: signalsServiceRef,
+        catalog: catalogServiceRef,
       },
       async init({
         httpRouter,
@@ -45,12 +48,14 @@ export const roadmapPlugin = createBackendPlugin({
         database,
         userInfo,
         httpAuth,
+        auth,
         permissions,
         permissionsRegistry,
         cache,
         notifications,
         events,
         signals,
+        catalog,
       }) {
         permissionsRegistry.addPermissions(roadmapPermissions);
 
@@ -86,6 +91,7 @@ export const roadmapPlugin = createBackendPlugin({
             db,
             userInfo,
             httpAuth,
+            auth,
             permissions: permissionEnabled ? permissions : undefined,
             cache,
             datasource,
@@ -94,6 +100,7 @@ export const roadmapPlugin = createBackendPlugin({
             notifications,
             events,
             signals,
+            catalog,
           }),
         );
         httpRouter.addAuthPolicy({

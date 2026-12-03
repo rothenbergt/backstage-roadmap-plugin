@@ -4,7 +4,10 @@ import { makeStyles, alpha } from '@material-ui/core/styles';
 import { MarkdownContent } from '@backstage/core-components';
 import { VoteButton } from '../VoteButton/VoteButton';
 import { formatRelativeTime } from '../../features/details/dateUtils';
-import { Feature } from '@rothenbergt/backstage-plugin-roadmap-common';
+import {
+  Feature,
+  humanizeUserMentions,
+} from '@rothenbergt/backstage-plugin-roadmap-common';
 
 const useStyles = makeStyles(theme => ({
   card: {
@@ -125,7 +128,7 @@ export const FeatureCard = ({ feature, onClick }: FeatureCardProps) => {
         </Typography>
         {description?.trim() ? (
           <MarkdownContent
-            content={description}
+            content={humanizeUserMentions(description)}
             className={classes.descriptionMarkdown}
           />
         ) : null}

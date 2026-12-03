@@ -17,7 +17,7 @@ const features = [
   {
     id: '2',
     title: 'Slack integration',
-    description: 'Post updates to Slack',
+    description: 'Post updates to Slack, cc @user:default/carol',
     status: 'Suggested',
     votes: 4,
     author: 'user:default/bob',
@@ -62,7 +62,7 @@ describe('RoadmapCollatorFactory', () => {
       },
       {
         title: 'Slack integration',
-        text: 'Post updates to Slack',
+        text: 'Post updates to Slack, cc @carol',
         location: '/roadmap?feature=2',
         status: 'Suggested',
         votes: 4,

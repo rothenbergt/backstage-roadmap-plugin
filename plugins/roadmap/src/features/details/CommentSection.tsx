@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useComments, useAddComment, useDeleteComment } from '../../hooks';
+import { MentionMarkdown, MentionTextField } from '../../components';
 import { formatDateUTC } from './dateUtils';
 import {
   Typography,
-  TextField,
   Button,
   Box,
   Avatar,
@@ -18,7 +18,7 @@ import {
   DialogActions,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
-import { MarkdownContent, Progress } from '@backstage/core-components';
+import { Progress } from '@backstage/core-components';
 import { parseEntityRef } from '@backstage/catalog-model';
 import { useApi } from '@backstage/core-plugin-api';
 import { toastApiRef } from '@backstage/frontend-plugin-api';
@@ -182,15 +182,12 @@ export const CommentSection = ({
     }
   }, [deleteError, toastApi]);
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newText = event.target.value;
-    if (newText.length <= maxCommentLength) {
-      setCommentText(newText);
+  const handleChange = (newText: string) => {
+    setCommentText(newText);
 
-      // Clear error when typing
-      if (textError) {
-        setTextError('');
-      }
+    // Clear error when typing
+    if (textError) {
+      setTextError('');
     }
   };
 
@@ -299,7 +296,7 @@ export const CommentSection = ({
               </Box>
 
               <div className={classes.commentText}>
-                <MarkdownContent content={comment.text} />
+                <MentionMarkdown content={comment.text} />
               </div>
             </Paper>
           ))}
@@ -332,19 +329,17 @@ export const CommentSection = ({
         onSubmit={handleSubmit}
         className={classes.commentForm}
       >
-        <TextField
+        <MentionTextField
           id="add-comment"
           label="Add a comment"
-          variant="outlined"
-          fullWidth
-          multiline
           minRows={3}
           value={commentText}
           onChange={handleChange}
+          maxLength={maxCommentLength}
           error={!!textError}
           helperText={textError}
           disabled={isSubmitting}
-          placeholder="Share your thoughts or feedback..."
+          placeholder="Share your thoughts or type @ to mention someone..."
         />
         <span className={classes.characterCounter}>
           {commentText.length}/{maxCommentLength}

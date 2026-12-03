@@ -8,7 +8,12 @@ import {
   useBoardConfig,
 } from '../../hooks';
 import { CommentSection } from './CommentSection';
-import { StatusChip, VoteButton } from '../../components';
+import {
+  MentionMarkdown,
+  MentionTextField,
+  StatusChip,
+  VoteButton,
+} from '../../components';
 import { formatDateUTC } from './dateUtils';
 import {
   Drawer,
@@ -38,11 +43,7 @@ import {
   RoadmapUiCapabilities,
 } from '@rothenbergt/backstage-plugin-roadmap-common';
 import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
-import {
-  MarkdownContent,
-  Progress,
-  ResponseErrorPanel,
-} from '@backstage/core-components';
+import { Progress, ResponseErrorPanel } from '@backstage/core-components';
 import { useApi, identityApiRef } from '@backstage/core-plugin-api';
 import { toastApiRef } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
@@ -413,16 +414,13 @@ export const FeatureDetailsDrawer = ({
                 helperText={detailsError}
                 disabled={isSavingDetails}
               />
-              <TextField
+              <MentionTextField
                 id="edit-feature-description"
                 label="Description"
-                variant="outlined"
-                fullWidth
-                multiline
                 minRows={4}
                 className={classes.description}
                 value={descriptionDraft}
-                onChange={e => setDescriptionDraft(e.target.value)}
+                onChange={setDescriptionDraft}
                 disabled={isSavingDetails}
               />
               <div className={classes.headerActions}>
@@ -454,7 +452,7 @@ export const FeatureDetailsDrawer = ({
               </Typography>
 
               <div className={classes.description}>
-                <MarkdownContent content={feature.description} />
+                <MentionMarkdown content={feature.description} />
               </div>
             </>
           )}

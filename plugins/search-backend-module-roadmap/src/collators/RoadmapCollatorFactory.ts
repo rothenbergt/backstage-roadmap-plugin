@@ -8,7 +8,10 @@ import {
   DiscoveryService,
   LoggerService,
 } from '@backstage/backend-plugin-api';
-import { Feature } from '@rothenbergt/backstage-plugin-roadmap-common';
+import {
+  Feature,
+  humanizeUserMentions,
+} from '@rothenbergt/backstage-plugin-roadmap-common';
 
 /**
  * Indexable document for roadmap features.
@@ -82,7 +85,7 @@ export class RoadmapCollatorFactory implements DocumentCollatorFactory {
     for (const feature of features) {
       yield {
         title: feature.title,
-        text: feature.description,
+        text: humanizeUserMentions(feature.description),
         location: `/roadmap?feature=${encodeURIComponent(feature.id)}`,
         status: feature.status,
         votes: feature.votes,
