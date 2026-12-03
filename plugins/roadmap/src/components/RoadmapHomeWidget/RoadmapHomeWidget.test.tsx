@@ -117,13 +117,18 @@ describe('RoadmapHomeWidget', () => {
 
   it('applies the status, sort, and limit settings', async () => {
     await renderWidget({
-      statuses: [FeatureStatus.Suggested, FeatureStatus.Completed],
+      statuses: [
+        FeatureStatus.Suggested,
+        FeatureStatus.Completed,
+        FeatureStatus.Declined,
+      ],
       sort: 'newest',
       limit: 1,
     });
     await screen.findByRole('list');
 
-    expect(shownTitles()).toEqual(['SSO login']);
+    // Newest, but with the fewest votes
+    expect(shownTitles()).toEqual(['Fax support']);
   });
 
   it('marks the features the user already voted for', async () => {

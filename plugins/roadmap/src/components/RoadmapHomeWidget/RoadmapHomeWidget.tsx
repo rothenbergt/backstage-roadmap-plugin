@@ -130,14 +130,16 @@ const FeatureList = (props: RoadmapHomeWidgetSettings) => {
   const { data: features, isLoading, error } = useFeatures();
   const { mutate: toggleVote, isPending } = useToggleVote();
   useRoadmapLiveUpdates();
-  // The votes this user toggled since the card mounted. Sorting leaves them
-  // out so a row does not jump away from the pointer right after a click.
-  const [ownVotes, setOwnVotes] = useState<Record<string, number>>({});
+  // Whether the user had voted for a feature before first toggling it on this
+  // card. Sorting leaves their own change out so a row does not jump away
+  // from the pointer right after a click.
+  const [votedBefore, setVotedBefore] = useState<Record<string, boolean>>({});
 
   const shown = useMemo(() => {
     if (!features) return [];
-    const rank = (f: { id: string; votes: number }) =>
-      f.votes - (ownVotes[f.id] ?? 0);
+    // Derived from the cached row so the count and the offset move together
+    const rank = (f: { id: string; votes: number; hasVoted: boolean }) =>
+      f.votes - (Number(f.hasVoted) - Number(votedBefore[f.id] ?? f.hasVoted));
     return features
       .filter(f => statuses.includes(f.status))
       .sort((a, b) =>
@@ -146,14 +148,11 @@ const FeatureList = (props: RoadmapHomeWidgetSettings) => {
           : rank(b) - rank(a),
       )
       .slice(0, limit);
-  }, [features, ownVotes, statuses, sort, limit]);
+  }, [features, votedBefore, statuses, sort, limit]);
 
   const handleVote = (id: string, hasVoted: boolean) => {
-    const change = hasVoted ? -1 : 1;
-    const track = (by: number) =>
-      setOwnVotes(prev => ({ ...prev, [id]: (prev[id] ?? 0) + by }));
-    track(change);
-    toggleVote(id, { onError: () => track(-change) });
+    setVotedBefore(prev => (id in prev ? prev : { ...prev, [id]: hasVoted }));
+    toggleVote(id);
   };
 
   if (isLoading) {
