@@ -22,6 +22,8 @@ import { catalogApiRef, entityRouteRef } from '@backstage/plugin-catalog-react';
 import { catalogPlugin, CatalogIndexPage } from '@backstage/plugin-catalog';
 import { searchPlugin } from '@backstage/plugin-search';
 import { signalsPlugin } from '@backstage/plugin-signals';
+import { CustomHomepageGrid } from '@backstage/plugin-home';
+import { createCardExtension } from '@backstage/plugin-home-react';
 import {
   DefaultResultListItem,
   SearchBar,
@@ -31,6 +33,7 @@ import {
 import { rootRouteRef } from '../src/routes';
 import { roadmapApiRef, RoadmapApiClient } from '../src/api';
 import { RoadmapSearchResultListItem } from '../src/components';
+import { roadmapHomeWidgetParams } from '../src/components/RoadmapHomeWidget/widgetParams';
 
 // Dev-only legacy plugin wrapper for local development
 const devPlugin = createPlugin({
@@ -58,6 +61,33 @@ const DevRoadmapPage = devPlugin.provide(
       ),
     mountPoint: rootRouteRef,
   }),
+);
+
+// The legacy counterpart of the home page widget extension, built from the
+// same params so the dev app exercises the real card and settings schema.
+const DevRoadmapHomeCard = devPlugin.provide(
+  createCardExtension(roadmapHomeWidgetParams),
+);
+
+const DevHomePage = () => (
+  <Page themeId="tool">
+    <Header title="Home" subtitle="Your Roadmap at a Glance" />
+    <Content>
+      <CustomHomepageGrid
+        config={[
+          {
+            component: <DevRoadmapHomeCard />,
+            x: 0,
+            y: 0,
+            width: 6,
+            height: 6,
+          },
+        ]}
+      >
+        <DevRoadmapHomeCard />
+      </CustomHomepageGrid>
+    </Content>
+  </Page>
 );
 
 // Minimal composed search page: the SearchPage extension from
@@ -172,6 +202,11 @@ createDevApp()
     element: <DevRoadmapPage />,
     title: 'Root Page',
     path: '/roadmap',
+  })
+  .addPage({
+    element: <DevHomePage />,
+    title: 'Home',
+    path: '/home',
   })
   .addPage({
     element: <CatalogIndexPage />,
