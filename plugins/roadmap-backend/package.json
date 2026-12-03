@@ -50,6 +50,7 @@
     "@backstage/plugin-auth-backend": "^0.30.1",
     "@backstage/plugin-auth-backend-module-guest-provider": "^0.2.23",
     "@backstage/plugin-catalog-backend": "^4.0.0",
+    "@backstage/plugin-mcp-actions-backend": "^0.2.2",
     "@backstage/plugin-notifications-backend": "^0.6.9",
     "@backstage/plugin-permission-backend": "^0.7.16",
     "@backstage/plugin-permission-backend-module-allow-all-policy": "^0.2.23",

@@ -1,5 +1,5 @@
-import { Request } from 'express';
-import { PermissionServiceInterface } from './types';
+import { BackstageCredentials } from '@backstage/backend-plugin-api';
+import { PermissionCaller, PermissionServiceInterface } from './types';
 import { RouterOptions } from '../routes/router';
 import {
   roadmapAdminPermission,
@@ -23,9 +23,17 @@ export class PermissionService implements PermissionServiceInterface {
     this.options = options;
   }
 
-  async getUsername(req: Request): Promise<string> {
-    const { httpAuth, userInfo, logger } = this.options;
-    const credentials = await httpAuth.credentials(req);
+  private async credentialsOf(
+    caller: PermissionCaller,
+  ): Promise<BackstageCredentials> {
+    return 'principal' in caller
+      ? caller
+      : this.options.httpAuth.credentials(caller);
+  }
+
+  async getUsername(caller: PermissionCaller): Promise<string> {
+    const { userInfo, logger } = this.options;
+    const credentials = await this.credentialsOf(caller);
     if (!credentials) {
       logger.warn('Unauthorized access attempt');
       throw new NotAllowedError('Unauthorized access');
@@ -40,11 +48,11 @@ export class PermissionService implements PermissionServiceInterface {
   }
 
   async checkPermission(
-    req: Request,
+    caller: PermissionCaller,
     username: string,
     permission: BasicPermission,
   ): Promise<boolean> {
-    const { config, logger, permissions, httpAuth } = this.options;
+    const { config, logger, permissions } = this.options;
     const adminUsers = getAdminUsers(config);
 
     // Admin users early exit
@@ -58,7 +66,7 @@ export class PermissionService implements PermissionServiceInterface {
     }
 
     // Authenticate request credentials
-    const credentials = await httpAuth.credentials(req);
+    const credentials = await this.credentialsOf(caller);
     if (!credentials) {
       logger.warn(`Unauthorized access attempt by user ${username}`);
       throw new NotAllowedError('Unauthorized access');
@@ -88,16 +96,22 @@ export class PermissionService implements PermissionServiceInterface {
     }
   }
 
-  async isRoadmapAdmin(req: Request, username: string): Promise<boolean> {
-    return this.checkPermission(req, username, roadmapAdminPermission);
+  async isRoadmapAdmin(
+    caller: PermissionCaller,
+    username: string,
+  ): Promise<boolean> {
+    return this.checkPermission(caller, username, roadmapAdminPermission);
   }
 
-  async canCreateFeature(req: Request, username: string): Promise<boolean> {
+  async canCreateFeature(
+    caller: PermissionCaller,
+    username: string,
+  ): Promise<boolean> {
     // Without the permission framework, any authenticated user can suggest
     // features, while the adminUsers list only gates admin actions.
     if (!this.options.permissions) {
       return true;
     }
-    return this.checkPermission(req, username, roadmapCreatePermission);
+    return this.checkPermission(caller, username, roadmapCreatePermission);
   }
 }

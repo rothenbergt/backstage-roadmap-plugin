@@ -6,12 +6,11 @@ import {
   FeatureStatus,
   findUserMentions,
 } from '@rothenbergt/backstage-plugin-roadmap-common';
-import { FeatureService } from '../services/FeatureService';
-import { PermissionService } from '../services/PermissionService';
-import { RoadmapNotificationService } from '../services/RoadmapNotificationService';
-import { RoadmapEventPublisher } from '../services/RoadmapEventPublisher';
-import { getAdminUsers } from '../config';
-import { MentionService } from '../services/MentionService';
+import {
+  createFeatureServices,
+  notifyDescriptionMentions,
+  suggestFeature,
+} from '../services/suggestFeature';
 
 import {
   NotAllowedError,
@@ -22,59 +21,17 @@ import {
  * Router for feature-related endpoints
  */
 export function featuresRouter(options: RouterOptions): express.Router {
-  const { logger, db, boardColumns, datasource } = options;
+  const { datasource } = options;
   const router = Router();
 
   // Initialize services
-  const featureService = new FeatureService(
-    db,
-    logger,
-    boardColumns,
-    datasource,
-  );
-  const permissionService = new PermissionService(options);
-  const adminUsers = getAdminUsers(options.config);
-  const roadmapNotifications = options.notifications
-    ? new RoadmapNotificationService(
-        options.notifications,
-        logger,
-        adminUsers,
-        options.catalog,
-        options.auth,
-      )
-    : undefined;
-  const eventPublisher = new RoadmapEventPublisher(
-    logger,
-    options.events,
-    options.signals,
-  );
-
-  const mentionService = new MentionService(logger, options.catalog);
-
-  // Fire-and-forget: the catalog lookup and the send may not fail the request.
-  const notifyDescriptionMentions = async (
-    req: express.Request,
-    feature: Feature,
-    actor: string,
-    alreadyTold: string[],
-  ) => {
-    const credentials = await options.httpAuth.credentials(req);
-    mentionService
-      .usersToNotify(feature.description, actor, credentials, alreadyTold)
-      .then(mentioned => {
-        roadmapNotifications?.notifyMentioned(
-          feature,
-          mentioned,
-          actor,
-          'description',
-        );
-      })
-      .catch(error => {
-        logger.warn(
-          `Failed to notify users mentioned in feature ${feature.id}: ${error}`,
-        );
-      });
-  };
+  const services = createFeatureServices(options);
+  const {
+    featureService,
+    permissionService,
+    roadmapNotifications,
+    eventPublisher,
+  } = services;
 
   router.get('/board-config', async (_req, res, next) => {
     try {
@@ -87,29 +44,8 @@ export function featuresRouter(options: RouterOptions): express.Router {
   // Create new feature
   router.post('/', async (req, res, next) => {
     try {
-      const username = await permissionService.getUsername(req);
-      const canCreate = await permissionService.canCreateFeature(req, username);
-      if (!canCreate) {
-        throw new NotAllowedError(
-          'User does not have permission to create features',
-        );
-      }
-      const { title, description } = req.body;
-
-      if (!title || typeof title !== 'string') {
-        throw new InputError('Title is required');
-      }
-      if (!description || typeof description !== 'string') {
-        throw new InputError('Description is required');
-      }
-
-      const feature = await featureService.addFeature(
-        { title, description },
-        username,
-      );
-      roadmapNotifications?.notifyFeatureCreated(feature, username);
-      eventPublisher.featureCreated(feature, username);
-      await notifyDescriptionMentions(req, feature, username, []);
+      const credentials = await options.httpAuth.credentials(req);
+      const feature = await suggestFeature(services, req.body, credentials);
       res.status(201).json(feature);
     } catch (error) {
       next(error);
@@ -253,10 +189,11 @@ export function featuresRouter(options: RouterOptions): express.Router {
       eventPublisher.featureUpdated(updated, username);
       if (before && description !== undefined) {
         // Only people added by this edit hear about it.
-        await notifyDescriptionMentions(
-          req,
+        notifyDescriptionMentions(
+          services,
           updated,
           username,
+          await options.httpAuth.credentials(req),
           findUserMentions(before.description),
         );
       }
