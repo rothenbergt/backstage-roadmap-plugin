@@ -1,5 +1,18 @@
 # @rothenbergt/backstage-plugin-search-backend-module-roadmap
 
+## 0.2.3
+
+### Patch Changes
+
+- 3db2a9c: Mention users in comments and feature descriptions. Typing `@` suggests users from the catalog, mentions link to the user's catalog page, and mentioned users get a notification on the new `mentions` topic.
+
+  Notifications that name a user now show their display name from the catalog, not their username.
+
+  Repeat notifications for the same feature (comments, status changes, mentions) now replace the earlier one instead of piling up.
+
+- Updated dependencies [3db2a9c]
+  - @rothenbergt/backstage-plugin-roadmap-common@1.2.0
+
 ## 0.2.2
 
 ### Patch Changes
