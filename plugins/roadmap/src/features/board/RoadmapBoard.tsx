@@ -6,6 +6,7 @@ import {
   useAdminStatus,
   useReorderFeatures,
   useRoadmapLiveUpdates,
+  useStatusColors,
 } from '../../hooks';
 import { FeatureCard } from '../../components';
 import { FeatureDetailsDrawer } from '../details/FeatureDetailsDrawer';
@@ -27,7 +28,7 @@ import {
   Switch,
   FormControlLabel,
 } from '@material-ui/core';
-import { makeStyles, useTheme } from '@material-ui/core/styles';
+import { makeStyles } from '@material-ui/core/styles';
 import {
   DEFAULT_ROADMAP_PAGE_SUBTITLE,
   DEFAULT_ROADMAP_PAGE_TITLE,
@@ -156,17 +157,6 @@ const useStyles = makeStyles(theme => ({
     },
   },
 }));
-
-const useStatusColors = (): Record<FeatureStatus, string> => {
-  const theme = useTheme();
-  return {
-    [FeatureStatus.Suggested]: theme.palette.warning.main,
-    [FeatureStatus.Planned]: theme.palette.info.main,
-    [FeatureStatus.InProgress]: theme.palette.secondary.main,
-    [FeatureStatus.Completed]: theme.palette.success.main,
-    [FeatureStatus.Declined]: theme.palette.error.main,
-  };
-};
 
 type FeatureWithVote = Feature & { hasVoted: boolean };
 
