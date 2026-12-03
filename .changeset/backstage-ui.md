@@ -10,4 +10,6 @@ What you need:
 
 The plugin follows your app's Backstage UI theme, in light and dark mode. If you customized your Material UI theme and want the same look here, see [customizing the look and feel](https://backstage.io/docs/conf/user-interface) in the Backstage docs.
 
-The page header and the search result list item still use the Backstage core components, so they match the rest of your app as before.
+The roadmap page now uses the standard Backstage page header, like the catalog and other core plugins. The purple banner is gone. `roadmap.page.title` still sets the page title, and `roadmap.page.subtitle` shows as a line of text under it.
+
+The search result list item still uses the Backstage core components for its layout. The status badge inside it now uses Backstage UI and follows your Backstage UI theme.

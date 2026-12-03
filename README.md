@@ -13,10 +13,12 @@ The Backstage Roadmap Plugin takes roadmaps out of hidden places like Confluence
 
 🚀 **Requirements:** Backstage 1.57 or newer and Node.js 24 or 26.
 
-| Backstage    | Node.js      | roadmap | roadmap-backend | roadmap-common | search-backend-module-roadmap |
-| ------------ | ------------ | ------- | --------------- | -------------- | ----------------------------- |
-| 1.57 and up  | 24 or 26     | 3.x     | 2.x             | 1.3.x          | 0.3.x                         |
-| 1.55 to 1.56 | 18, 20 or 22 | 2.6.x   | 1.3.x           | 1.2.x          | 0.2.x                         |
+| Backstage   | Node.js  | roadmap | roadmap-backend | roadmap-common | search-backend-module-roadmap |
+| ----------- | -------- | ------- | --------------- | -------------- | ----------------------------- |
+| 1.57 and up | 24 or 26 | 3.x     | 2.x             | 1.3.x          | 0.3.x                         |
+| 1.55        | 22 or 24 | 2.6.x   | 1.3.x           | 1.2.x          | 0.2.x                         |
+
+The older line was built and tested on Backstage 1.55.3. It has not been tested on 1.56.
 
 Not on Backstage 1.57 yet? Install the previous line with `yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap@^2.6.0` and `yarn --cwd packages/backend add @rothenbergt/backstage-plugin-roadmap-backend@^1.3.0` (plus `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.2.3` if you use search).
 
@@ -95,7 +97,7 @@ The UI is built with [Backstage UI](https://ui.backstage.io), so your app needs 
    backend.add(import('@rothenbergt/backstage-plugin-roadmap-backend'));
    ```
 
-3. The frontend plugin uses the new Backstage frontend system and is automatically discovered. No additional wiring is needed in your app. It adds a Roadmap item to the sidebar on its own.
+3. The frontend plugin uses the new Backstage frontend system and is automatically discovered. No additional wiring is needed in your app. It adds a Roadmap item to the sidebar on its own (see [Sidebar entry](#sidebar-entry)).
 
 That's the whole core install. The shared types package (`@rothenbergt/backstage-plugin-roadmap-common`) comes along automatically as a dependency. Two optional add-ons unlock more:
 
@@ -281,7 +283,7 @@ backend:
 
 ### Page title and subtitle
 
-Optional `roadmap.page` in `app-config.yaml` sets the text in the roadmap page header. Omit either key to use its default, shown here. An empty string (`''`) causes the roadmap backend plugin to fail initialization.
+The roadmap page uses the standard Backstage page header. Optional `roadmap.page` in `app-config.yaml` sets the page title and the line of text under it. Omit either key to use its default, shown here. An empty string (`''`) causes the roadmap backend plugin to fail initialization.
 
 ```yaml
 roadmap:
@@ -291,6 +293,20 @@ roadmap:
 ```
 
 Like the board columns below, the backend reads these and serves them to the UI via `GET /features/board-config`.
+
+### Sidebar entry
+
+The plugin adds a **Roadmap** item to the sidebar on its own. Its label is separate from `roadmap.page.title`. It comes from the plugin title, which you can change through the page extension config. The same label shows in the small plugin bar above the page title, so set both if you want one name everywhere:
+
+```yaml
+app:
+  extensions:
+    - page:roadmap:
+        config:
+          title: Ideas
+```
+
+To move the item or leave it out of the sidebar, use your app's own navigation content (a `NavContentBlueprint` extension), where `page:roadmap` is one of the `navItems`. See NavContent in the Backstage [extension blueprints docs](https://backstage.io/docs/frontend-system/building-plugins/common-extension-blueprints).
 
 ### Board columns (labels and visibility)
 
