@@ -1,6 +1,7 @@
 import { createDevApp } from '@backstage/frontend-dev-utils';
 import {
   createFrontendModule,
+  createRouteRef,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
 import { SignInPageBlueprint } from '@backstage/plugin-app-react';
@@ -10,6 +11,8 @@ import { UserNotificationSettingsCard } from '@backstage/plugin-notifications';
 import notificationsPlugin from '@backstage/plugin-notifications/alpha';
 import searchPlugin from '@backstage/plugin-search/alpha';
 import signalsPlugin from '@backstage/plugin-signals/alpha';
+import userSettingsPlugin from '@backstage/plugin-user-settings/alpha';
+import SettingsIcon from '@material-ui/icons/Tune';
 import roadmapPlugin from '../src';
 
 // The dev backend requires a signed-in user, so offer guest sign-in. This
@@ -27,7 +30,8 @@ const guestSignIn = createFrontendModule({
 });
 
 // In a real app this card lives on the user settings page; the dev app
-// mounts it on its own page so per-topic toggles can be tried out.
+// mounts it on its own page so per-topic toggles can be tried out. The route
+// ref and icon are what put the page in the sidebar.
 const notificationSettings = createFrontendModule({
   pluginId: 'notifications',
   extensions: [
@@ -36,6 +40,8 @@ const notificationSettings = createFrontendModule({
       params: {
         path: '/notification-settings',
         title: 'Notification Settings',
+        icon: <SettingsIcon fontSize="inherit" />,
+        routeRef: createRouteRef(),
         loader: async () => (
           <Content>
             <UserNotificationSettingsCard />
@@ -59,6 +65,8 @@ createDevApp({
     searchPlugin,
     // Provides the SignalApi so the board's live updates work in the dev app
     signalsPlugin,
+    // Settings page with the theme switcher, handy for checking dark mode
+    userSettingsPlugin,
     guestSignIn,
   ],
 });

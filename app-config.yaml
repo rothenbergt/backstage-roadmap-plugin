@@ -1,6 +1,13 @@
 app:
   title: Roadmap Dev App
   baseUrl: http://localhost:3000
+  extensions:
+    # Land on the board when opening the dev app
+    - app/routes:
+        config:
+          redirects:
+            - from: /
+              to: /roadmap
 
 backend:
   baseUrl: http://localhost:7007

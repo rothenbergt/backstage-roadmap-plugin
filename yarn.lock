@@ -3632,6 +3632,49 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@backstage/plugin-user-settings-common@npm:^0.1.0":
+  version: 0.1.0
+  resolution: "@backstage/plugin-user-settings-common@npm:0.1.0"
+  dependencies:
+    "@backstage/types": "npm:^1.2.2"
+  checksum: 10c0/cb922137295ec2a2f7d282157f309b675651eca25c1dd94ca000e2983e2f758e21f5ca6725117adfe7142b3f1e9f77f5922b9b85ba6083e51cb4d9763bea2207
+  languageName: node
+  linkType: hard
+
+"@backstage/plugin-user-settings@npm:^0.9.9":
+  version: 0.9.9
+  resolution: "@backstage/plugin-user-settings@npm:0.9.9"
+  dependencies:
+    "@backstage/catalog-model": "npm:^1.10.3"
+    "@backstage/core-app-api": "npm:^1.20.7"
+    "@backstage/core-components": "npm:^0.18.16"
+    "@backstage/core-plugin-api": "npm:^1.13.0"
+    "@backstage/errors": "npm:^1.4.0"
+    "@backstage/frontend-plugin-api": "npm:^1.0.0"
+    "@backstage/plugin-catalog-react": "npm:^4.0.0"
+    "@backstage/plugin-signals-react": "npm:^0.0.28"
+    "@backstage/plugin-user-settings-common": "npm:^0.1.0"
+    "@backstage/theme": "npm:^0.7.4"
+    "@backstage/types": "npm:^1.2.2"
+    "@backstage/ui": "npm:^0.20.0"
+    "@material-ui/core": "npm:^4.12.2"
+    "@material-ui/icons": "npm:^4.9.1"
+    "@material-ui/lab": "npm:4.0.0-alpha.61"
+    dataloader: "npm:^2.0.0"
+    react-use: "npm:^17.2.4"
+    zen-observable: "npm:^0.10.0"
+  peerDependencies:
+    "@types/react": ^18.0.0
+    react: ^18.0.0
+    react-dom: ^18.0.0
+    react-router-dom: ^6.30.2
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/bf10531efc4ea07099b00caa256ec7b3577f5e365b50a568055efba1ccce9485d9b6a28d8313b3dbbc3570f478752e2b9ac8b89fc1a36df396560d75fe863eb0
+  languageName: node
+  linkType: hard
+
 "@backstage/release-manifests@npm:^0.0.16":
   version: 0.0.16
   resolution: "@backstage/release-manifests@npm:0.0.16"
@@ -7617,6 +7660,7 @@ __metadata:
     "@backstage/plugin-search-react": "npm:^1.12.0"
     "@backstage/plugin-signals": "npm:^0.0.37"
     "@backstage/plugin-signals-react": "npm:^0.0.28"
+    "@backstage/plugin-user-settings": "npm:^0.9.9"
     "@backstage/test-utils": "npm:^1.8.0"
     "@backstage/theme": "npm:^0.7.4"
     "@material-ui/core": "npm:^4.12.2"

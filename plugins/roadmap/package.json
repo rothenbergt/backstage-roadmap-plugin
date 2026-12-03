@@ -65,6 +65,7 @@
     "@backstage/plugin-permission-common": "^0.9.13",
     "@backstage/plugin-search": "^1.8.0",
     "@backstage/plugin-signals": "^0.0.37",
+    "@backstage/plugin-user-settings": "^0.9.9",
     "@backstage/test-utils": "^1.8.0",
     "@playwright/test": "^1.61.1",
     "@testing-library/dom": "^10.0.0",
