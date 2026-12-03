@@ -11,7 +11,14 @@
 
 The Backstage Roadmap Plugin takes roadmaps out of hidden places like Confluence and puts them front and center. Teams can share what’s coming up, while users get to chime in by suggesting features, voting on ideas, and adding comments. It’s all about creating a space where feedback flows easily, and everyone helps shape the future of the platform together.
 
-🚀 **Note:** This plugin uses the new Backstage [frontend system](https://backstage.io/docs/frontend-system/) and the new [backend system](https://backstage.io/docs/backend-system/).
+🚀 **Requirements:** Backstage 1.57 or newer and Node.js 24 or 26.
+
+| Backstage    | Node.js      | roadmap | roadmap-backend | roadmap-common | search-backend-module-roadmap |
+| ------------ | ------------ | ------- | --------------- | -------------- | ----------------------------- |
+| 1.57 and up  | 24 or 26     | 3.x     | 2.x             | 1.3.x          | 0.3.x                         |
+| 1.55 to 1.56 | 18, 20 or 22 | 2.6.x   | 1.3.x           | 1.2.x          | 0.2.x                         |
+
+Not on Backstage 1.57 yet? Install the previous line with `yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap@^2.6.0` and `yarn --cwd packages/backend add @rothenbergt/backstage-plugin-roadmap-backend@^1.3.0` (plus `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.2.3` if you use search).
 
 ## 📸 Screenshots
 
@@ -71,8 +78,6 @@ A compact roadmap card for the Backstage home page. People can vote right from t
 - 🦊 (Optional) GitLab integration that uses GitLab issues as the datasource
 
 ## 🛠️ Installation
-
-Requires Backstage 1.57 or newer and Node.js 24 or 26.
 
 The UI is built with [Backstage UI](https://ui.backstage.io), so your app needs its stylesheet. Apps created from a recent template already have `import '@backstage/ui/css/styles.css';` in `packages/app/src/index.tsx`. The plugin follows your app's Backstage UI theme. See [customizing the look and feel](https://backstage.io/docs/conf/user-interface) for theming.
 

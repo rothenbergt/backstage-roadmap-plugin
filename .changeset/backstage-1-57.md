@@ -14,6 +14,8 @@ What you need:
 - `react-router-dom` `^6.30.6` in the app, which is what Backstage 1.57 apps already use.
 - TypeScript 5.9 or newer if you type check against these packages.
 
+Still on Backstage 1.55 or 1.56? Stay on the previous line: `@rothenbergt/backstage-plugin-roadmap@^2.6.0`, `@rothenbergt/backstage-plugin-roadmap-backend@^1.3.0`, `@rothenbergt/backstage-plugin-roadmap-common@~1.2.0` and `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.2.3`.
+
 The roadmap page now declares its React Router v6 page router through `@backstage/frontend-adapter-react-router-v6`, as recommended for Backstage 1.57. The `/roadmap?feature=<id>` deep link works as before. There are no changes to the plugin's own API, config or database schema.
 
 The frontend plugin now sets a title and icon, so a Roadmap item shows up in the sidebar of new frontend system apps without extra setup. The page also hides the framework page header, which used to show above the roadmap header. The `roadmap.page` title and subtitle config works as before.
