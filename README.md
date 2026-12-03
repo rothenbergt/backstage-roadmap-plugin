@@ -79,7 +79,7 @@ Requires Backstage 1.57 or newer and Node.js 24 or 26.
    backend.add(import('@rothenbergt/backstage-plugin-roadmap-backend'));
    ```
 
-3. The frontend plugin uses the new Backstage frontend system and is automatically discovered. No additional wiring is needed in your app.
+3. The frontend plugin uses the new Backstage frontend system and is automatically discovered. No additional wiring is needed in your app. It adds a Roadmap item to the sidebar on its own.
 
 That's the whole core install. The shared types package (`@rothenbergt/backstage-plugin-roadmap-common`) comes along automatically as a dependency. Two optional add-ons unlock more:
 

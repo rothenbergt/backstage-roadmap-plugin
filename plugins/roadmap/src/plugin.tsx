@@ -8,6 +8,7 @@ import {
   fetchApiRef,
   identityApiRef,
 } from '@backstage/core-plugin-api';
+import MapIcon from '@material-ui/icons/Map';
 import { SearchResultListItemBlueprint } from '@backstage/plugin-search-react/alpha';
 import { rootRouteRef } from './routes';
 import { roadmapApiRef, RoadmapApiClient } from './api';
@@ -30,6 +31,9 @@ const roadmapPage = PageBlueprint.make({
   params: {
     path: '/roadmap',
     routeRef: rootRouteRef,
+    // The board renders its own header, with the title and subtitle from the
+    // roadmap.page config.
+    noHeader: true,
     loader: () =>
       import('./RoadmapPageComponent').then(m => <m.WrappedRoadmapComponent />),
   },
@@ -53,6 +57,8 @@ const roadmapSearchResultListItem = SearchResultListItemBlueprint.make({
  */
 export const roadmapPlugin = createFrontendPlugin({
   pluginId: 'roadmap',
+  title: 'Roadmap',
+  icon: <MapIcon fontSize="inherit" />,
   extensions: [roadmapPage, roadmapApi, roadmapSearchResultListItem],
   routes: {
     root: rootRouteRef,
