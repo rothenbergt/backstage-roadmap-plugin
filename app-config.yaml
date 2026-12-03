@@ -15,6 +15,10 @@ backend:
   database:
     client: better-sqlite3
     connection: ':memory:'
+  # Expose the roadmap actions through the MCP actions backend
+  actions:
+    pluginSources:
+      - roadmap
 
 auth:
   providers:

@@ -17,5 +17,7 @@ backend.add(
   import('@rothenbergt/backstage-plugin-search-backend-module-roadmap'),
 );
 backend.add(import('../src'));
+// Serves the roadmap actions as MCP tools at /api/mcp-actions/v1.
+backend.add(import('@backstage/plugin-mcp-actions-backend'));
 
 backend.start();
