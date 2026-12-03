@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   useFeatures,
   useBoardConfig,
@@ -11,14 +11,16 @@ import {
 import { FeatureCard } from '../../components';
 import { FeatureDetailsDrawer } from '../details/FeatureDetailsDrawer';
 import { CreateFeatureButton } from '../creation/CreateFeatureButton';
+import { ResponseErrorPanel } from '@backstage/core-components';
 import {
-  Content,
-  SupportButton,
-  ResponseErrorPanel,
+  ButtonIcon,
+  Container,
+  Flex,
   Header,
-  Page,
-} from '@backstage/core-components';
-import { ButtonIcon, Flex, Skeleton, Switch, Text } from '@backstage/ui';
+  Skeleton,
+  Switch,
+  Text,
+} from '@backstage/ui';
 import { RiArrowDownSLine, RiArrowUpSLine } from '@remixicon/react';
 import {
   DEFAULT_ROADMAP_PAGE_SUBTITLE,
@@ -32,6 +34,10 @@ import styles from './RoadmapBoard.module.css';
 // Shown in the header while the board config loads. A non-breaking space
 // keeps the header at full height without flashing the default title.
 const HEADER_PLACEHOLDER = ' ';
+
+// Marks a details panel that was opened from the board, so closing it can
+// step back in history and not leave a second board entry behind.
+const OPENED_FROM_BOARD = { fromBoard: true };
 
 type FeatureWithVote = Feature & { hasVoted: boolean };
 
@@ -55,6 +61,8 @@ export const RoadmapBoard = () => {
   // The `feature` search param is the source of truth for the details drawer,
   // so notification and search-result links can deep-link straight to a feature.
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const selectedFeatureId = searchParams.get('feature');
 
   const visibleColumns = useMemo(() => {
@@ -100,19 +108,41 @@ export const RoadmapBoard = () => {
         status,
         list.map(f => f.id),
       );
+      // At the end of the column the pressed button turns disabled and would
+      // drop focus, so hand it to the button that still works.
+      if (swap === 0 || swap === list.length - 1) {
+        const other = swap === 0 ? 'down' : 'up';
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>(
+              `[data-reorder-row="${CSS.escape(
+                id,
+              )}"] [data-reorder="${other}"]`,
+            )
+            ?.focus(),
+        );
+      }
     },
     [featuresByStatus, handleReorder],
   );
 
   const handleFeatureClick = (featureId: string) => {
-    setSearchParams(prev => {
-      const params = new URLSearchParams(prev);
-      params.set('feature', featureId);
-      return params;
-    });
+    setSearchParams(
+      prev => {
+        const params = new URLSearchParams(prev);
+        params.set('feature', featureId);
+        return params;
+      },
+      { state: OPENED_FROM_BOARD },
+    );
   };
 
   const handleDrawerClose = () => {
+    if (location.state?.fromBoard) {
+      navigate(-1);
+      return;
+    }
+    // Opened from a link, so there is no board entry to go back to.
     setSearchParams(
       prev => {
         const params = new URLSearchParams(prev);
@@ -129,12 +159,12 @@ export const RoadmapBoard = () => {
 
   if (configLoading || featuresLoading) {
     return (
-      <Page themeId="tool">
+      <>
         <Header
           title={boardConfig ? pageTitle : HEADER_PLACEHOLDER}
-          subtitle={boardConfig ? pageSubtitle : HEADER_PLACEHOLDER}
+          description={boardConfig ? pageSubtitle : undefined}
         />
-        <Content className={styles.root}>
+        <Container>
           <div className={styles.board} aria-busy="true">
             {[0, 1, 2, 3].map(i => (
               <div className={styles.column} key={i}>
@@ -153,8 +183,8 @@ export const RoadmapBoard = () => {
               </div>
             ))}
           </div>
-        </Content>
-      </Page>
+        </Container>
+      </>
     );
   }
 
@@ -171,24 +201,24 @@ export const RoadmapBoard = () => {
   }
 
   return (
-    <Page themeId="tool">
-      <Header title={pageTitle} subtitle={pageSubtitle} />
-      <Content className={styles.root}>
-        <Flex align="center" justify="end" gap="4">
-          {showRetentionToggle && (
-            <Switch
-              label="Show all (including outdated)"
-              isSelected={includeBeyondRetention}
-              onChange={setIncludeBeyondRetention}
-            />
-          )}
-          <CreateFeatureButton />
-          <SupportButton>
-            The roadmap shows planned features and improvements. Vote on items
-            to help prioritize what gets built next.
-          </SupportButton>
-        </Flex>
-
+    <>
+      <Header
+        title={pageTitle}
+        description={pageSubtitle}
+        customActions={
+          <>
+            {showRetentionToggle && (
+              <Switch
+                label="Show all (including outdated)"
+                isSelected={includeBeyondRetention}
+                onChange={setIncludeBeyondRetention}
+              />
+            )}
+            <CreateFeatureButton />
+          </>
+        }
+      />
+      <Container>
         <div className={styles.board}>
           {visibleColumns.map((col: RoadmapBoardColumnResolved) => {
             const list = featuresByStatus[col.status] ?? [];
@@ -216,13 +246,18 @@ export const RoadmapBoard = () => {
                   className={styles.columnContent}
                 >
                   {list.map((feature, index) => (
-                    <div className={styles.row} key={feature.id}>
+                    <div
+                      className={styles.row}
+                      key={feature.id}
+                      data-reorder-row={feature.id}
+                    >
                       {canReorder && (
                         <div className={styles.reorder}>
                           <ButtonIcon
                             size="small"
                             variant="tertiary"
-                            aria-label="Move up"
+                            aria-label={`Move ${feature.title} up`}
+                            data-reorder="up"
                             icon={<RiArrowUpSLine />}
                             isDisabled={index === 0}
                             onPress={() =>
@@ -232,7 +267,8 @@ export const RoadmapBoard = () => {
                           <ButtonIcon
                             size="small"
                             variant="tertiary"
-                            aria-label="Move down"
+                            aria-label={`Move ${feature.title} down`}
+                            data-reorder="down"
                             icon={<RiArrowDownSLine />}
                             isDisabled={index === list.length - 1}
                             onPress={() =>
@@ -273,7 +309,7 @@ export const RoadmapBoard = () => {
             capabilities={boardConfig?.capabilities}
           />
         )}
-      </Content>
-    </Page>
+      </Container>
+    </>
   );
 };

@@ -29,9 +29,6 @@ const roadmapPage = PageBlueprint.make({
   params: {
     path: '/roadmap',
     routeRef: rootRouteRef,
-    // The board renders its own header, with the title and subtitle from the
-    // roadmap.page config.
-    noHeader: true,
     loader: () =>
       import('./RoadmapPageComponent').then(m => <m.WrappedRoadmapComponent />),
   },
