@@ -1,0 +1,39 @@
+/*
+ * Backstage UI has no drawer yet, so the details panel is its Dialog docked
+ * to the right edge at full height. These rules override the dialog's own
+ * centred box.
+ */
+.drawer {
+  --dialog-border-radius: 0;
+  margin-left: auto;
+  height: 100vh;
+  max-height: 100vh;
+  max-width: 100vw;
+  border-width: 0 0 0 1px;
+  animation: none;
+}
+
+.description {
+  overflow-wrap: anywhere;
+}
+
+.description p {
+  margin: 0;
+}
+
+.voteBox {
+  padding: var(--bui-space-3) var(--bui-space-4);
+  border: 1px solid var(--bui-border-1);
+  border-radius: var(--bui-radius-3);
+}
+
+.adminControls {
+  margin-left: auto;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--bui-border-1);
+  margin: 0;
+  width: 100%;
+}

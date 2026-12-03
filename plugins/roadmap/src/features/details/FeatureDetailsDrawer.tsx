@@ -16,28 +16,20 @@ import {
 } from '../../components';
 import { formatDateUTC } from './dateUtils';
 import {
-  Drawer,
-  Box,
-  Typography,
-  IconButton,
-  Divider,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Tooltip,
-  TextField,
   Button,
+  ButtonIcon,
   Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-} from '@material-ui/core';
-import { makeStyles } from '@material-ui/core/styles';
-import CloseIcon from '@material-ui/icons/Close';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-import EditOutlinedIcon from '@material-ui/icons/EditOutlined';
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  Flex,
+  Select,
+  Text,
+  TextField,
+  Tooltip,
+  TooltipTrigger,
+} from '@backstage/ui';
+import { RiDeleteBinLine, RiPencilLine } from '@remixicon/react';
 import {
   FeatureStatus,
   RoadmapUiCapabilities,
@@ -47,89 +39,7 @@ import { Progress, ResponseErrorPanel } from '@backstage/core-components';
 import { useApi, identityApiRef } from '@backstage/core-plugin-api';
 import { toastApiRef } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-
-const useStyles = makeStyles(theme => ({
-  drawer: {
-    width: 560,
-    maxWidth: '100%',
-  },
-  header: {
-    padding: theme.spacing(3),
-    position: 'relative',
-  },
-  headerButtons: {
-    position: 'absolute',
-    right: theme.spacing(1),
-    top: theme.spacing(1),
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(0.5),
-  },
-  content: {
-    padding: theme.spacing(0, 3, 3),
-  },
-  section: {
-    marginBottom: theme.spacing(3),
-  },
-  title: {
-    fontWeight: 600,
-    marginBottom: theme.spacing(2),
-    paddingRight: theme.spacing(4),
-  },
-  description: {
-    marginBottom: theme.spacing(3),
-    whiteSpace: 'pre-wrap',
-    '& p': {
-      margin: 0,
-    },
-  },
-  chipRow: {
-    marginBottom: theme.spacing(1.5),
-  },
-  metaLine: {
-    display: 'flex',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: theme.spacing(0.75),
-    marginTop: theme.spacing(2),
-    color: theme.palette.text.secondary,
-    fontSize: '0.8rem',
-  },
-  metaSeparator: {
-    color: theme.palette.text.hint,
-  },
-  divider: {
-    margin: theme.spacing(2, 0),
-  },
-  statusActions: {
-    display: 'flex',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: theme.spacing(1.5),
-    marginTop: theme.spacing(2),
-    marginBottom: theme.spacing(2),
-    padding: theme.spacing(1.5, 2),
-    border: `1px solid ${theme.palette.divider}`,
-    borderRadius: 10,
-  },
-  voteLabel: {
-    fontSize: '0.8rem',
-    color: theme.palette.text.secondary,
-  },
-  adminControls: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: theme.spacing(1),
-    marginLeft: 'auto',
-  },
-  headerActions: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: theme.spacing(1),
-    marginTop: theme.spacing(2),
-    marginBottom: theme.spacing(1),
-  },
-}));
+import styles from './FeatureDetailsDrawer.module.css';
 
 type FeatureDetailsDrawerProps = {
   featureId: string;
@@ -169,7 +79,6 @@ export const FeatureDetailsDrawer = ({
   onClose,
   capabilities: capabilitiesProp,
 }: FeatureDetailsDrawerProps) => {
-  const classes = useStyles();
   const toastApi = useApi(toastApiRef);
   const identityApi = useApi(identityApiRef);
   const caps = capabilitiesProp ?? defaultCapabilities;
@@ -296,11 +205,6 @@ export const FeatureDetailsDrawer = ({
     }
   }, [isUpdateSuccess, updatedFeature, toastApi, boardConfig]);
 
-  const handleStatusChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-    const newStatus = event.target.value as FeatureStatus;
-    updateStatus({ id: featureId, status: newStatus });
-  };
-
   const formatDate = (dateString: string) => {
     return formatDateUTC(dateString);
   };
@@ -308,27 +212,36 @@ export const FeatureDetailsDrawer = ({
   const renderDrawerContent = () => {
     if (isLoading) {
       return (
-        <Box p={3}>
-          <Progress />
-        </Box>
+        <>
+          <DialogHeader>Feature details</DialogHeader>
+          <DialogBody>
+            <Progress />
+          </DialogBody>
+        </>
       );
     }
 
     if (error) {
       return (
-        <Box p={3}>
-          <ResponseErrorPanel
-            error={error instanceof Error ? error : new Error(String(error))}
-          />
-        </Box>
+        <>
+          <DialogHeader>Feature details</DialogHeader>
+          <DialogBody>
+            <ResponseErrorPanel
+              error={error instanceof Error ? error : new Error(String(error))}
+            />
+          </DialogBody>
+        </>
       );
     }
 
     if (!feature) {
       return (
-        <Box p={3}>
-          <Typography>Feature not found</Typography>
-        </Box>
+        <>
+          <DialogHeader>Feature details</DialogHeader>
+          <DialogBody>
+            <Text>Feature not found</Text>
+          </DialogBody>
+        </>
       );
     }
 
@@ -382,83 +295,73 @@ export const FeatureDetailsDrawer = ({
 
     return (
       <>
-        <Box className={classes.header}>
-          <Box className={classes.headerButtons}>
-            {canEditDetails && !editingDetails && (
-              <Tooltip title="Edit title & description">
-                <IconButton
-                  onClick={beginEditDetails}
-                  aria-label="Edit title and description"
-                  size="small"
-                >
-                  <EditOutlinedIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
+        <DialogHeader>{feature.title}</DialogHeader>
+        <DialogBody>
+          <Flex direction="column" gap="4">
+            {editingDetails ? (
+              <>
+                <TextField
+                  id="edit-feature-title"
+                  label="Title"
+                  value={titleDraft}
+                  onChange={setTitleDraft}
+                  isInvalid={Boolean(detailsError)}
+                  isDisabled={isSavingDetails}
+                />
+                {detailsError && (
+                  <Text as="p" variant="body-small" color="danger">
+                    {detailsError}
+                  </Text>
+                )}
+                <MentionTextField
+                  id="edit-feature-description"
+                  label="Description"
+                  minRows={4}
+                  value={descriptionDraft}
+                  onChange={setDescriptionDraft}
+                  disabled={isSavingDetails}
+                />
+                <Flex gap="2">
+                  <Button
+                    variant="primary"
+                    isDisabled={isSavingDetails}
+                    onPress={handleSaveDetails}
+                  >
+                    Save
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    isDisabled={isSavingDetails}
+                    onPress={() => setEditingDetails(false)}
+                  >
+                    Cancel
+                  </Button>
+                </Flex>
+              </>
+            ) : (
+              <>
+                <Flex align="center" justify="between">
+                  <StatusChip status={feature.status} />
+                  {canEditDetails && (
+                    <TooltipTrigger>
+                      <ButtonIcon
+                        size="small"
+                        variant="tertiary"
+                        aria-label="Edit title and description"
+                        icon={<RiPencilLine />}
+                        onPress={beginEditDetails}
+                      />
+                      <Tooltip>Edit title & description</Tooltip>
+                    </TooltipTrigger>
+                  )}
+                </Flex>
+                <div className={styles.description}>
+                  <MentionMarkdown content={feature.description} />
+                </div>
+              </>
             )}
-            <IconButton onClick={onClose} aria-label="close" size="small">
-              <CloseIcon />
-            </IconButton>
-          </Box>
 
-          {editingDetails ? (
-            <>
-              <TextField
-                id="edit-feature-title"
-                label="Title"
-                variant="outlined"
-                fullWidth
-                className={classes.title}
-                value={titleDraft}
-                onChange={e => setTitleDraft(e.target.value)}
-                error={Boolean(detailsError)}
-                helperText={detailsError}
-                disabled={isSavingDetails}
-              />
-              <MentionTextField
-                id="edit-feature-description"
-                label="Description"
-                minRows={4}
-                className={classes.description}
-                value={descriptionDraft}
-                onChange={setDescriptionDraft}
-                disabled={isSavingDetails}
-              />
-              <div className={classes.headerActions}>
-                <Button
-                  color="primary"
-                  variant="contained"
-                  disabled={isSavingDetails}
-                  onClick={handleSaveDetails}
-                >
-                  Save
-                </Button>
-                <Button
-                  variant="outlined"
-                  disabled={isSavingDetails}
-                  onClick={() => setEditingDetails(false)}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className={classes.chipRow}>
-                <StatusChip status={feature.status} />
-              </div>
-
-              <Typography variant="h5" className={classes.title}>
-                {feature.title}
-              </Typography>
-
-              <div className={classes.description}>
-                <MentionMarkdown content={feature.description} />
-              </div>
-            </>
-          )}
-
-          <Typography component="div" className={classes.metaLine}>
-            <span>
+            <Text as="div" variant="body-small" color="secondary">
               Suggested by{' '}
               <EntityRefLink
                 entityRef={parseEntityRef(feature.author, {
@@ -467,125 +370,113 @@ export const FeatureDetailsDrawer = ({
                 })}
                 defaultKind="user"
               />
-            </span>
-            <span className={classes.metaSeparator}>·</span>
-            <span>Created {formatDate(feature.createdAt)}</span>
-            {feature.createdAt !== feature.updatedAt && (
-              <>
-                <span className={classes.metaSeparator}>·</span>
-                <span>Updated {formatDate(feature.updatedAt)}</span>
-              </>
-            )}
-          </Typography>
-        </Box>
+              {' · '}Created {formatDate(feature.createdAt)}
+              {feature.createdAt !== feature.updatedAt && (
+                <>
+                  {' · '}Updated {formatDate(feature.updatedAt)}
+                </>
+              )}
+            </Text>
 
-        <Divider />
+            <Flex align="center" gap="3" className={styles.voteBox}>
+              <VoteButton
+                featureId={feature.id}
+                hasVoted={feature.hasVoted}
+                voteCount={feature.votes}
+                size="medium"
+              />
+              <Text variant="body-small" color="secondary">
+                {feature.hasVoted
+                  ? 'You voted for this feature'
+                  : 'Vote to help prioritize'}
+              </Text>
 
-        <Box className={classes.content}>
-          <Box className={classes.statusActions}>
-            <VoteButton
-              featureId={feature.id}
-              hasVoted={feature.hasVoted}
-              voteCount={feature.votes}
-              size="medium"
-            />
-            <Typography className={classes.voteLabel}>
-              {feature.hasVoted
-                ? 'You voted for this feature'
-                : 'Vote to help prioritize'}
-            </Typography>
-
-            {((isAdmin && boardConfig) || canDeleteFeature) && (
-              <Box className={classes.adminControls}>
-                {isAdmin && boardConfig && (
-                  <FormControl
-                    variant="outlined"
-                    size="small"
-                    style={{ minWidth: 150 }}
-                  >
-                    <InputLabel id="status-select-label">Status</InputLabel>
+              {((isAdmin && boardConfig) || canDeleteFeature) && (
+                <Flex align="end" gap="2" className={styles.adminControls}>
+                  {isAdmin && boardConfig && (
                     <Select
-                      labelId="status-select-label"
-                      value={feature.status}
-                      onChange={handleStatusChange}
                       label="Status"
-                      disabled={isUpdating}
-                    >
-                      {boardConfig.columns
+                      value={feature.status}
+                      onChange={value =>
+                        value &&
+                        updateStatus({
+                          id: featureId,
+                          status: value as FeatureStatus,
+                        })
+                      }
+                      isDisabled={isUpdating}
+                      options={boardConfig.columns
                         .filter(col => col.visible)
-                        .map(col => (
-                          <MenuItem key={col.status} value={col.status}>
-                            {col.title}
-                          </MenuItem>
-                        ))}
-                    </Select>
-                  </FormControl>
-                )}
-                {canDeleteFeature && (
-                  <Tooltip title="Delete feature">
-                    <IconButton
-                      size="small"
-                      aria-label="Delete feature"
-                      disabled={isDeletingFeature || editingDetails}
-                      onClick={() => setDeleteDialogOpen(true)}
-                    >
-                      <DeleteOutlineIcon />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </Box>
-            )}
-          </Box>
+                        .map(col => ({ id: col.status, label: col.title }))}
+                    />
+                  )}
+                  {canDeleteFeature && (
+                    <TooltipTrigger>
+                      <ButtonIcon
+                        variant="tertiary"
+                        aria-label="Delete feature"
+                        icon={<RiDeleteBinLine />}
+                        isDisabled={isDeletingFeature || editingDetails}
+                        onPress={() => setDeleteDialogOpen(true)}
+                      />
+                      <Tooltip>Delete feature</Tooltip>
+                    </TooltipTrigger>
+                  )}
+                </Flex>
+              )}
+            </Flex>
 
-          <Divider className={classes.divider} />
+            <hr className={styles.divider} />
 
-          <Box className={classes.section}>
             <CommentSection
               featureId={featureId}
               canDeleteComments={Boolean(isAdmin && caps.adminDeleteComment)}
             />
-          </Box>
-        </Box>
+          </Flex>
+        </DialogBody>
 
         <Dialog
-          open={deleteDialogOpen}
-          onClose={() => !isDeletingFeature && setDeleteDialogOpen(false)}
+          isOpen={deleteDialogOpen}
+          onOpenChange={isOpen =>
+            !isOpen && !isDeletingFeature && setDeleteDialogOpen(false)
+          }
         >
-          <DialogTitle>Delete feature?</DialogTitle>
-          <DialogContent>
-            <DialogContentText>
+          <DialogHeader>Delete feature?</DialogHeader>
+          <DialogBody>
+            <Text>
               This removes the feature and its comments. This cannot be undone.
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
+            </Text>
+          </DialogBody>
+          <DialogFooter>
             <Button
-              onClick={() => setDeleteDialogOpen(false)}
-              disabled={isDeletingFeature}
+              variant="secondary"
+              onPress={() => setDeleteDialogOpen(false)}
+              isDisabled={isDeletingFeature}
             >
               Cancel
             </Button>
             <Button
-              color="secondary"
-              variant="contained"
-              disabled={isDeletingFeature}
-              onClick={runDeleteFeature}
+              variant="primary"
+              destructive
+              isDisabled={isDeletingFeature}
+              onPress={runDeleteFeature}
             >
               {isDeletingFeature ? 'Deleting…' : 'Delete'}
             </Button>
-          </DialogActions>
+          </DialogFooter>
         </Dialog>
       </>
     );
   };
 
   return (
-    <Drawer
-      anchor="right"
-      open={open}
-      onClose={onClose}
-      classes={{ paper: classes.drawer }}
+    <Dialog
+      isOpen={open}
+      onOpenChange={isOpen => !isOpen && onClose()}
+      className={styles.drawer}
+      width={560}
     >
       {renderDrawerContent()}
-    </Drawer>
+    </Dialog>
   );
 };

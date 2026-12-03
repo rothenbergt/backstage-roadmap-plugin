@@ -1,0 +1,19 @@
+/* Left aligned and free to shrink, so a long title is cut short */
+.similarTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.similarTitle > span {
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+/* Clamp instead of scroll so expanding adds a small, predictable amount of
+   height to the dialog without showing an inner scrollbar */
+.similarDescription {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
