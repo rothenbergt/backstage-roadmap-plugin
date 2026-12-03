@@ -9,8 +9,10 @@ import {
   identityApiRef,
 } from '@backstage/core-plugin-api';
 import { SearchResultListItemBlueprint } from '@backstage/plugin-search-react/alpha';
+import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { rootRouteRef } from './routes';
 import { roadmapApiRef, RoadmapApiClient } from './api';
+import { roadmapHomeWidgetParams } from './components/RoadmapHomeWidget/widgetParams';
 
 const roadmapApi = ApiBlueprint.make({
   params: defineParams =>
@@ -46,6 +48,12 @@ const roadmapSearchResultListItem = SearchResultListItemBlueprint.make({
   },
 });
 
+// Shows up on the home page when @backstage/plugin-home is installed
+const roadmapHomeWidget = HomePageWidgetBlueprint.make({
+  name: 'features',
+  params: roadmapHomeWidgetParams,
+});
+
 /**
  * The Roadmap plugin provides a public roadmap of features with voting and commenting.
  *
@@ -53,7 +61,12 @@ const roadmapSearchResultListItem = SearchResultListItemBlueprint.make({
  */
 export const roadmapPlugin = createFrontendPlugin({
   pluginId: 'roadmap',
-  extensions: [roadmapPage, roadmapApi, roadmapSearchResultListItem],
+  extensions: [
+    roadmapPage,
+    roadmapApi,
+    roadmapSearchResultListItem,
+    roadmapHomeWidget,
+  ],
   routes: {
     root: rootRouteRef,
   },

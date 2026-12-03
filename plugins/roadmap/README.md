@@ -6,6 +6,7 @@ The frontend for the [Backstage Roadmap Plugin](https://github.com/rothenbergt/b
 
 - Visual roadmap board with configurable columns
 - Voting, comments with `@` mentions, and a suggestion form
+- Home page widget for `@backstage/plugin-home` with voting and per-user settings for statuses, sort order, and item count
 - Deep links: `/roadmap?feature=<id>` opens a feature's details drawer directly
 - Live board updates via Backstage signals when installed (votes and status changes appear without a refresh)
 - Admin actions (status changes, edits, reordering) gated by the permission framework or a config list
@@ -20,9 +21,13 @@ The plugin uses the new Backstage [frontend system](https://backstage.io/docs/fr
 
 It talks to [`@rothenbergt/backstage-plugin-roadmap-backend`](https://www.npmjs.com/package/@rothenbergt/backstage-plugin-roadmap-backend), which must be installed in your backend.
 
+### Home page widget
+
+If your app has [`@backstage/plugin-home`](https://www.npmjs.com/package/@backstage/plugin-home) installed, a **Roadmap** widget shows up in the home page's **Add widget** dialog. To add it to the default layout, reference it as `HomePageRoadmapFeatures` in the home page's `defaultConfig`. See [Home page widget](https://github.com/rothenbergt/backstage-roadmap-plugin#home-page-widget-1) in the main README.
+
 ## Documentation
 
-Setup, configuration (permissions, board columns, notifications, search, GitLab datasource), and screenshots live in the [main README](https://github.com/rothenbergt/backstage-roadmap-plugin#readme).
+Setup, configuration (permissions, board columns, notifications, search, home page widget, GitLab datasource), and screenshots live in the [main README](https://github.com/rothenbergt/backstage-roadmap-plugin#readme).
 
 ## Local development
 

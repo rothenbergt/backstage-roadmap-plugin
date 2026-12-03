@@ -45,6 +45,14 @@ With the optional collator module installed, roadmap features show up in Backsta
 
 ![Search Results](./assets/SearchResults.png)
 
+### Home Page Widget
+
+A compact roadmap card for the Backstage home page. People can vote right from the card, and everyone can pick which statuses, sort order, and how many features their own card shows.
+
+![Home Page Widget](./assets/HomeWidget.png)
+
+![Home Page Widget Settings](./assets/HomeWidgetSettings.png)
+
 ## ✨ Features
 
 - 📊 Visual roadmap board
@@ -52,6 +60,7 @@ With the optional collator module installed, roadmap features show up in Backsta
 - 💬 Comment section for each feature
 - 🔔 Backstage notifications for status changes, comments, and new suggestions
 - 🔍 (Optional) Backstage search integration via a collator module
+- 🏠 (Optional) Home page widget with voting and per-user settings
 - 🔗 Deep links: `/roadmap?feature=<id>` opens a feature directly
 - ⚡ Live board updates via Backstage signals (votes and status changes appear without a refresh)
 - 🔌 Events for integrators, with every change published to the Backstage events bus
@@ -81,6 +90,7 @@ With the optional collator module installed, roadmap features show up in Backsta
 That's the whole core install. The shared types package (`@rothenbergt/backstage-plugin-roadmap-common`) comes along automatically as a dependency. Two optional add-ons unlock more:
 
 - **Search** indexes roadmap features into Backstage global search with `@rothenbergt/backstage-plugin-search-backend-module-roadmap` (see [Search](#search) below).
+- **Home page widget** shows the roadmap on the Backstage home page once `@backstage/plugin-home` is installed (see [Home page widget](#home-page-widget-1) below).
 - **Live updates** arrive once the Backstage signals plugins are installed, and open boards refresh in real time (see [Live updates](#live-updates-signals) below).
 
 ## 🖥️ Usage
@@ -188,6 +198,41 @@ import { RoadmapSearchResultListItem } from '@rothenbergt/backstage-plugin-roadm
   )}
 </SearchResult>;
 ```
+
+### Home page widget
+
+The plugin ships a roadmap card for the [Backstage home page](https://backstage.io/docs/getting-started/homepage). It lists roadmap features with their vote count and status, lets people vote in place, links each feature to its details, and links to the full roadmap.
+
+It needs the home plugin in your app:
+
+```
+yarn --cwd packages/app add @backstage/plugin-home
+```
+
+With that installed the widget is picked up automatically. Open the home page, click **Edit**, then **Add widget**, and pick **Roadmap**. To put it on the home page for everyone by default, add it to the home page's default layout in `app-config.yaml`:
+
+```yaml
+app:
+  extensions:
+    - page:home:
+        config:
+          defaultConfig:
+            - component: HomePageRoadmapFeatures
+              column: 0
+              row: 0
+              width: 6
+              height: 6
+```
+
+Each user can tune their own card from the home page's edit mode (the gear icon on the card):
+
+| Setting            | Default                         | What it does                            |
+| ------------------ | ------------------------------- | --------------------------------------- |
+| Statuses           | Suggested, Planned, In Progress | Which statuses to list                  |
+| Sort by            | Most voted                      | Most voted or newest first              |
+| Number of features | 5                               | How many features to show, from 1 to 20 |
+
+Columns hidden on the board stay hidden in the widget. The widget is an extension for the new frontend system (`home-page-widget:roadmap/features`), like the rest of the plugin.
 
 ### Live updates (signals)
 
@@ -338,7 +383,7 @@ We welcome contributions! Here's how to get started.
 2. Install dependencies with `yarn install` (after changing Node major versions, rebuild native modules so **`better-sqlite3`** matches your runtime, otherwise `plugin.test.ts` integration cases are **skipped** while the rest of the suite still runs).
 3. Start the dev environment with `yarn dev` (runs the standalone frontend at `localhost:3000` and backend at `localhost:7007` with guest auth, an in-memory database, an allow-all permission policy, plus the catalog, notifications, signals, and search backends so everything is testable locally)
 
-   When testing notifications locally, you act as the guest user, and self-notifications are excluded, so the interesting sends target the second configured admin (`user:default/roadmap-admin` in the dev `app-config.yaml`). Create a feature as guest and watch the notifications backend logs (or `GET /api/notifications` with a token for that user). The dev frontend also has a Notifications page at `/notifications`. Search can be verified after the collator's initial delay with `GET /api/search/query?term=<word>`.
+   When testing notifications locally, you act as the guest user, and self-notifications are excluded, so the interesting sends target the second configured admin (`user:default/roadmap-admin` in the dev `app-config.yaml`). Create a feature as guest and watch the notifications backend logs (or `GET /api/notifications` with a token for that user). The dev frontend also has a Notifications page at `/notifications` and a customizable home page with the roadmap widget at `/home`. Search can be verified after the collator's initial delay with `GET /api/search/query?term=<word>`.
 
 4. Make your changes
 5. Run tests with `yarn test:all` (the database store tests also run against Postgres via [testcontainers](https://node.testcontainers.org/) when Docker is available. Set `BACKSTAGE_TEST_DISABLE_DOCKER=1` to run sqlite-only. CI provides Postgres as a service container and runs both.)
