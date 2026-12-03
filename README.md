@@ -74,6 +74,8 @@ A compact roadmap card for the Backstage home page. People can vote right from t
 
 Requires Backstage 1.57 or newer and Node.js 24 or 26.
 
+The UI is built with [Backstage UI](https://ui.backstage.io), so your app needs its stylesheet. Apps created from a recent template already have `import '@backstage/ui/css/styles.css';` in `packages/app/src/index.tsx`. The plugin follows your app's Backstage UI theme. See [customizing the look and feel](https://backstage.io/docs/conf/user-interface) for theming.
+
 1. Install the plugin in your Backstage instance:
 
    ```
