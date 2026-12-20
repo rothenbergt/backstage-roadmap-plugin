@@ -1,5 +1,43 @@
 # @rothenbergt/backstage-plugin-roadmap
 
+## 3.0.0
+
+### Major Changes
+
+- 86967fc: **BREAKING**: Upgraded to Backstage 1.57.4. This raises the minimum supported versions, so upgrade your Backstage app before taking this release.
+
+  What you need:
+
+  - Backstage 1.57 or newer. The frontend plugin is built on `@backstage/frontend-plugin-api` 1.0 and will not load in older apps.
+  - Node.js 24 or 26 (`^24.15.0 || ^26.13.0`). Node 18, 20 and 22 are no longer supported.
+  - `react-router-dom` `^6.30.6` in the app, which is what Backstage 1.57 apps already use.
+  - TypeScript 5.9 or newer if you type check against these packages.
+
+  Still on Backstage 1.55? Stay on the previous line, which was built and tested on Backstage 1.55.3: `@rothenbergt/backstage-plugin-roadmap@^2.6.0`, `@rothenbergt/backstage-plugin-roadmap-backend@^1.3.0`, `@rothenbergt/backstage-plugin-roadmap-common@~1.2.0` and `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.2.3`.
+
+  The roadmap page now declares its React Router v6 page router through `@backstage/frontend-adapter-react-router-v6`, as recommended for Backstage 1.57. The `/roadmap?feature=<id>` deep link works as before. There are no changes to the plugin's own API, config or database schema.
+
+  The frontend plugin now sets a title and icon, so a Roadmap item shows up in the sidebar of new frontend system apps without extra setup. To rename it, set `title` in the `page:roadmap` extension config. That label is separate from `roadmap.page.title`. See "Sidebar entry" in the README.
+
+  `@rothenbergt/backstage-plugin-roadmap-common` has no code changes and only picks up a newer `@backstage/plugin-permission-common` range.
+
+- 86967fc: **BREAKING**: The roadmap frontend now uses Backstage UI (`@backstage/ui`) instead of Material UI v4 for the board, feature cards, details panel, dialogs, comments, mention field and the home page widget.
+
+  What you need:
+
+  - The Backstage UI stylesheet loaded in your app. Apps created from a recent template already have `import '@backstage/ui/css/styles.css';` in `packages/app/src/index.tsx`. Add it if yours does not.
+
+  The plugin follows your app's Backstage UI theme, in light and dark mode. If you customized your Material UI theme and want the same look here, see [customizing the look and feel](https://backstage.io/docs/conf/user-interface) in the Backstage docs.
+
+  The roadmap page now uses the standard Backstage page header, like the catalog and other core plugins. The purple banner is gone. `roadmap.page.title` still sets the page title, and `roadmap.page.subtitle` shows as a line of text under it.
+
+  The search result list item still uses the Backstage core components for its layout. The status badge inside it now uses Backstage UI and follows your Backstage UI theme.
+
+### Patch Changes
+
+- Updated dependencies [86967fc]
+  - @rothenbergt/backstage-plugin-roadmap-common@1.3.0
+
 ## 2.6.0
 
 ### Minor Changes
