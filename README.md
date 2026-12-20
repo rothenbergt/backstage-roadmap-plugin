@@ -4,14 +4,23 @@
 [![npm version](https://img.shields.io/npm/v/@rothenbergt/backstage-plugin-roadmap-backend?label=roadmap-backend)](https://www.npmjs.com/package/@rothenbergt/backstage-plugin-roadmap-backend)
 [![CI](https://github.com/rothenbergt/backstage-roadmap-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/rothenbergt/backstage-roadmap-plugin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Backstage](https://img.shields.io/badge/Backstage-1.55.3-brightgreen.svg)](https://backstage.io)
-[![Node](https://img.shields.io/badge/node-18%20%7C%2020%20%7C%2022-blue.svg)](https://nodejs.org)
+[![Backstage](https://img.shields.io/badge/Backstage-1.57.4-brightgreen.svg)](https://backstage.io)
+[![Node](https://img.shields.io/badge/node-24%20%7C%2026-blue.svg)](https://nodejs.org)
 
 ## 🌟 Overview
 
 The Backstage Roadmap Plugin takes roadmaps out of hidden places like Confluence and puts them front and center. Teams can share what’s coming up, while users get to chime in by suggesting features, voting on ideas, and adding comments. It’s all about creating a space where feedback flows easily, and everyone helps shape the future of the platform together.
 
-🚀 **Note:** This plugin uses the new Backstage [frontend system](https://backstage.io/docs/frontend-system/) and the new [backend system](https://backstage.io/docs/backend-system/).
+🚀 **Requirements:** Backstage 1.57 or newer and Node.js 24 or 26.
+
+| Backstage   | Node.js  | roadmap | roadmap-backend | roadmap-common | search-backend-module-roadmap |
+| ----------- | -------- | ------- | --------------- | -------------- | ----------------------------- |
+| 1.57 and up | 24 or 26 | 3.x     | 2.x             | 1.3.x          | 0.3.x                         |
+| 1.55        | 22 or 24 | 2.6.x   | 1.3.x           | 1.2.x          | 0.2.x                         |
+
+The older line was built and tested on Backstage 1.55.3. It has not been tested on 1.56.
+
+Not on Backstage 1.57 yet? Install the previous line with `yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap@^2.6.0` and `yarn --cwd packages/backend add @rothenbergt/backstage-plugin-roadmap-backend@^1.3.0` (plus `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.2.3` if you use search).
 
 ## 📸 Screenshots
 
@@ -72,6 +81,8 @@ A compact roadmap card for the Backstage home page. People can vote right from t
 
 ## 🛠️ Installation
 
+The UI is built with [Backstage UI](https://ui.backstage.io), so your app needs its stylesheet. Apps created from a recent template already have `import '@backstage/ui/css/styles.css';` in `packages/app/src/index.tsx`. The plugin follows your app's Backstage UI theme. See [customizing the look and feel](https://backstage.io/docs/conf/user-interface) for theming.
+
 1. Install the plugin in your Backstage instance:
 
    ```
@@ -86,7 +97,7 @@ A compact roadmap card for the Backstage home page. People can vote right from t
    backend.add(import('@rothenbergt/backstage-plugin-roadmap-backend'));
    ```
 
-3. The frontend plugin uses the new Backstage frontend system and is automatically discovered. No additional wiring is needed in your app.
+3. The frontend plugin uses the new Backstage frontend system and is automatically discovered. No additional wiring is needed in your app. It adds a Roadmap item to the sidebar on its own (see [Sidebar entry](#sidebar-entry)).
 
 That's the whole core install. The shared types package (`@rothenbergt/backstage-plugin-roadmap-common`) comes along automatically as a dependency. Two optional add-ons unlock more:
 
@@ -272,7 +283,7 @@ backend:
 
 ### Page title and subtitle
 
-Optional `roadmap.page` in `app-config.yaml` sets the text in the roadmap page header. Omit either key to use its default, shown here. An empty string (`''`) causes the roadmap backend plugin to fail initialization.
+The roadmap page uses the standard Backstage page header. Optional `roadmap.page` in `app-config.yaml` sets the page title and the line of text under it. Omit either key to use its default, shown here. An empty string (`''`) causes the roadmap backend plugin to fail initialization.
 
 ```yaml
 roadmap:
@@ -282,6 +293,20 @@ roadmap:
 ```
 
 Like the board columns below, the backend reads these and serves them to the UI via `GET /features/board-config`.
+
+### Sidebar entry
+
+The plugin adds a **Roadmap** item to the sidebar on its own. Its label is separate from `roadmap.page.title`. It comes from the plugin title, which you can change through the page extension config. The same label shows in the small plugin bar above the page title, so set both if you want one name everywhere:
+
+```yaml
+app:
+  extensions:
+    - page:roadmap:
+        config:
+          title: Ideas
+```
+
+To move the item or leave it out of the sidebar, use your app's own navigation content (a `NavContentBlueprint` extension), where `page:roadmap` is one of the `navItems`. See NavContent in the Backstage [extension blueprints docs](https://backstage.io/docs/frontend-system/building-plugins/common-extension-blueprints).
 
 ### Board columns (labels and visibility)
 

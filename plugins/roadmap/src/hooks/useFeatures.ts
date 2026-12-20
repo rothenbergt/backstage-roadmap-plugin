@@ -1,5 +1,4 @@
-import { useApi } from '@backstage/core-plugin-api';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { roadmapApiRef } from '../api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -102,7 +101,7 @@ export const useDeleteFeature = () => {
 
 export const useReorderFeatures = () => {
   const api = useApi(roadmapApiRef);
-  const toastApi = useApi(toastApiRef);
+  const toastApi = useApi(coreApis.toast);
   const queryClient = useQueryClient();
   return useMutation<
     unknown,

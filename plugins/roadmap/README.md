@@ -17,7 +17,9 @@ The frontend for the [Backstage Roadmap Plugin](https://github.com/rothenbergt/b
 yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap
 ```
 
-The plugin uses the new Backstage [frontend system](https://backstage.io/docs/frontend-system/) and is discovered automatically. No wiring needed; visit `/roadmap` in your app.
+The plugin uses the new Backstage [frontend system](https://backstage.io/docs/frontend-system/) and is discovered automatically. No wiring needed. It adds a Roadmap item to the sidebar, or visit `/roadmap` in your app.
+
+The UI is built with [Backstage UI](https://ui.backstage.io), so your app needs `import '@backstage/ui/css/styles.css';` in `packages/app/src/index.tsx`, which recent app templates already include.
 
 It talks to [`@rothenbergt/backstage-plugin-roadmap-backend`](https://www.npmjs.com/package/@rothenbergt/backstage-plugin-roadmap-backend), which must be installed in your backend.
 

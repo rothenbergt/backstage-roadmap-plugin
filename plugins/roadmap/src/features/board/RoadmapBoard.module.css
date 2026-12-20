@@ -1,0 +1,72 @@
+/* Narrow windows scroll sideways and keep the cards readable */
+.board {
+  display: flex;
+  gap: var(--bui-space-4);
+  padding-block: var(--bui-space-2) var(--bui-space-4);
+  height: calc(100vh - 220px);
+  overflow-x: auto;
+}
+
+/* Equal share of the row for any number of visible columns */
+.column {
+  flex: 1 1 0;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bui-border-1);
+  border-radius: var(--bui-radius-4);
+}
+
+.columnHeader {
+  padding: var(--bui-space-3) var(--bui-space-4);
+  border-bottom: 1px solid var(--bui-border-1);
+}
+
+.columnContent {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--bui-space-3);
+}
+
+.statusDot {
+  width: var(--bui-space-2);
+  height: var(--bui-space-2);
+  border-radius: var(--bui-radius-full);
+  flex-shrink: 0;
+}
+
+.count {
+  margin-left: auto;
+}
+
+.empty {
+  padding: var(--bui-space-6) var(--bui-space-4);
+  text-align: center;
+}
+
+.row {
+  position: relative;
+}
+
+/* Overlays the card's right edge so cards keep the full column width, and
+   stays hidden until the row is hovered or focused. Sits above the card's
+   hover tint. */
+.reorder {
+  position: absolute;
+  right: var(--bui-space-2);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  background-color: var(--bui-bg-neutral-1);
+  border: 1px solid var(--bui-border-1);
+  border-radius: var(--bui-radius-2);
+}
+
+.row:hover .reorder,
+.row:focus-within .reorder {
+  opacity: 1;
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { LinkButton } from '@backstage/core-components';
-import AddIcon from '@material-ui/icons/Add';
+import { Button } from '@backstage/ui';
+import { RiAddLine } from '@remixicon/react';
 import { CreateFeatureModal } from './CreateFeatureModal';
 import { usePermission } from '@backstage/plugin-permission-react';
 import { roadmapCreatePermission } from '@rothenbergt/backstage-plugin-roadmap-common';
@@ -11,27 +11,20 @@ export const CreateFeatureButton = () => {
 
   if (!allowed) return null;
 
-  const handleOpen = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleClose = () => {
-    setIsModalOpen(false);
-  };
-
   return (
     <>
-      <LinkButton
-        color="primary"
-        variant="contained"
-        onClick={handleOpen}
-        startIcon={<AddIcon />}
-        to="#"
+      <Button
+        variant="primary"
+        iconStart={<RiAddLine />}
+        onPress={() => setIsModalOpen(true)}
       >
         Suggest Feature
-      </LinkButton>
+      </Button>
 
-      <CreateFeatureModal open={isModalOpen} onClose={handleClose} />
+      <CreateFeatureModal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </>
   );
 };

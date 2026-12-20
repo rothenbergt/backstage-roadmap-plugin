@@ -1,0 +1,11 @@
+/* Same width for any count, so titles next to it line up */
+.vote {
+  min-width: var(--bui-space-14);
+}
+
+/* The library's focus ring is drawn inside the button in the same colour as
+   a voted button, so give a voted button a ring outside it. */
+.vote[data-focus-visible][data-selected] {
+  outline: 2px solid var(--bui-ring);
+  outline-offset: 2px;
+}

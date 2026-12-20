@@ -1,0 +1,19 @@
+.suggested {
+  background-color: var(--bui-warning-bg-subdued);
+  color: var(--bui-warning-fg-subdued);
+}
+
+.planned {
+  background-color: var(--bui-announcement-bg-subdued);
+  color: var(--bui-announcement-fg-subdued);
+}
+
+.completed {
+  background-color: var(--bui-positive-bg-subdued);
+  color: var(--bui-positive-fg-subdued);
+}
+
+.declined {
+  background-color: var(--bui-negative-bg-subdued);
+  color: var(--bui-negative-fg-subdued);
+}

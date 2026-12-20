@@ -1,8 +1,6 @@
 import { ReactNode } from 'react';
 import {
   Box,
-  Divider,
-  ListItem,
   ListItemIcon,
   ListItemText,
   Typography,
@@ -104,76 +102,75 @@ export const RoadmapSearchResultListItem = (
     return null;
   }
 
+  // The search page wraps every result in its own list item and divider, so
+  // this only renders the content.
   return (
-    <>
-      <ListItem alignItems="flex-start">
-        <ListItemIcon className={classes.icon}>
-          {icon ?? <MapIcon color="action" titleAccess="Roadmap feature" />}
-        </ListItemIcon>
-        <Box className={classes.body}>
-          <ListItemText
-            primaryTypographyProps={{ variant: 'h6', className: classes.title }}
-            primary={
-              <Link noTrack to={result.location}>
-                {highlight?.fields?.title ? (
-                  <HighlightedSearchResultText
-                    text={highlight.fields.title}
-                    preTag={highlight.preTag}
-                    postTag={highlight.postTag}
-                  />
-                ) : (
-                  result.title
-                )}
-              </Link>
-            }
-            secondary={
-              <Typography
-                component="span"
-                variant="body2"
-                color="textSecondary"
-                className={classes.excerpt}
-              >
-                {highlight?.fields?.text ? (
-                  <HighlightedSearchResultText
-                    text={highlight.fields.text}
-                    preTag={highlight.preTag}
-                    postTag={highlight.postTag}
-                  />
-                ) : (
-                  result.text
-                )}
-              </Typography>
-            }
-          />
-          <Box className={classes.metaRow}>
-            {result.status && (
-              <StatusChip status={result.status as FeatureStatus} />
-            )}
-            {result.votes !== undefined && (
-              <Typography
-                component="span"
-                variant="body2"
-                className={classes.metaEntry}
-                aria-label={`${result.votes} votes`}
-              >
-                <ThumbUpOutlinedIcon className={classes.metaIcon} />
-                {result.votes}
-              </Typography>
-            )}
-            {result.author && (
-              <Typography
-                component="span"
-                variant="body2"
-                className={classes.metaEntry}
-              >
-                <PersonOutlineIcon className={classes.metaIcon} />
-                {displayAuthor(result.author)}
-              </Typography>
-            )}
-          </Box>
+    <Box display="flex" alignItems="flex-start">
+      <ListItemIcon className={classes.icon}>
+        {icon ?? <MapIcon color="action" titleAccess="Roadmap feature" />}
+      </ListItemIcon>
+      <Box className={classes.body}>
+        <ListItemText
+          primaryTypographyProps={{ variant: 'h6', className: classes.title }}
+          primary={
+            <Link noTrack to={result.location}>
+              {highlight?.fields?.title ? (
+                <HighlightedSearchResultText
+                  text={highlight.fields.title}
+                  preTag={highlight.preTag}
+                  postTag={highlight.postTag}
+                />
+              ) : (
+                result.title
+              )}
+            </Link>
+          }
+          secondary={
+            <Typography
+              component="span"
+              variant="body2"
+              color="textSecondary"
+              className={classes.excerpt}
+            >
+              {highlight?.fields?.text ? (
+                <HighlightedSearchResultText
+                  text={highlight.fields.text}
+                  preTag={highlight.preTag}
+                  postTag={highlight.postTag}
+                />
+              ) : (
+                result.text
+              )}
+            </Typography>
+          }
+        />
+        <Box className={classes.metaRow}>
+          {result.status && (
+            <StatusChip status={result.status as FeatureStatus} />
+          )}
+          {result.votes !== undefined && (
+            <Typography
+              component="span"
+              variant="body2"
+              className={classes.metaEntry}
+              aria-label={`${result.votes} votes`}
+            >
+              <ThumbUpOutlinedIcon className={classes.metaIcon} />
+              {result.votes}
+            </Typography>
+          )}
+          {result.author && (
+            <Typography
+              component="span"
+              variant="body2"
+              className={classes.metaEntry}
+            >
+              <PersonOutlineIcon className={classes.metaIcon} />
+              {displayAuthor(result.author)}
+            </Typography>
+          )}
         </Box>
-      </ListItem>
-      <Divider component="li" />
-    </>
+      </Box>
+    </Box>
   );
 };

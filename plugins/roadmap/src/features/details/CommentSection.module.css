@@ -1,0 +1,23 @@
+/* Only focused from code, to keep focus in the drawer */
+.root:focus {
+  outline: none;
+}
+
+.comment {
+  padding: var(--bui-space-4);
+  border: 1px solid var(--bui-border-1);
+  border-radius: var(--bui-radius-3);
+}
+
+.commentText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.commentText p {
+  margin: 0;
+}
+
+.counter {
+  margin-right: auto;
+}

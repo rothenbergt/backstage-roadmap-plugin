@@ -1,5 +1,4 @@
-import { useApi } from '@backstage/core-plugin-api';
-import { toastApiRef } from '@backstage/frontend-plugin-api';
+import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { roadmapApiRef } from '../api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Feature } from '@rothenbergt/backstage-plugin-roadmap-common';
@@ -18,7 +17,7 @@ interface MutationContext {
  */
 export const useToggleVote = () => {
   const apiInstance = useApi(roadmapApiRef);
-  const toastApi = useApi(toastApiRef);
+  const toastApi = useApi(coreApis.toast);
   const queryClient = useQueryClient();
 
   return useMutation<unknown, unknown, string, MutationContext>({
