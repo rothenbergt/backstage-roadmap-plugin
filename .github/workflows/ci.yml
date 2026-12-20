@@ -48,8 +48,10 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      # The release PR opened by changesets/action consumes every changeset,
+      # so the check can never pass on it.
       - name: Check for changeset
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
         run: yarn changeset status --since origin/main
 
       - name: Lint
