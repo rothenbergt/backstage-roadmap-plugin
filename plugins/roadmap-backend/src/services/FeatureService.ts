@@ -16,6 +16,10 @@ import {
 import { filterFeaturesForBoardList } from './featureBoardFilter';
 import { RoadmapDatabaseClient } from '../database/RoadmapDatabaseClient';
 
+// Room for a detailed proposal. Without a limit, one huge description slows
+// the board down for everyone who opens it.
+export const DESCRIPTION_MAX_LENGTH = 5000;
+
 /**
  * Feature business logic: validation, board list filtering (visibility + retention),
  * and database-only writes. GitLab mutations that are not supported stay in the router.
@@ -53,6 +57,12 @@ export class FeatureService implements FeatureServiceInterface {
 
     if (feature.title.length > 100) {
       throw new InputError('Title cannot be longer than 100 characters');
+    }
+
+    if (feature.description.length > DESCRIPTION_MAX_LENGTH) {
+      throw new InputError(
+        `Description cannot be longer than ${DESCRIPTION_MAX_LENGTH} characters`,
+      );
     }
   }
 
@@ -134,6 +144,14 @@ export class FeatureService implements FeatureServiceInterface {
       (typeof fields.description !== 'string' || !fields.description.trim())
     ) {
       throw new InputError('Description must be a non-empty string');
+    }
+    if (
+      fields.description &&
+      fields.description.length > DESCRIPTION_MAX_LENGTH
+    ) {
+      throw new InputError(
+        `Description cannot be longer than ${DESCRIPTION_MAX_LENGTH} characters`,
+      );
     }
     return client.updateFeatureDetails(id, fields);
   }

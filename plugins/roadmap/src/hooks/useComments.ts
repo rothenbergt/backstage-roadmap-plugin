@@ -13,8 +13,7 @@ export const useComments = (featureId: string) => {
     queryKey: ['roadmap', 'comments', featureId],
     queryFn: () => api.getCommentsByFeatureId(featureId),
     enabled: Boolean(featureId),
-    // Comments don't change that often, so we can cache them for a while
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnMount: 'always',
   });
 };
 

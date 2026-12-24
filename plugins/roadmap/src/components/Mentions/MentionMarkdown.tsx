@@ -10,6 +10,7 @@ import {
   findUserMentions,
   replaceUserMentions,
 } from '@rothenbergt/backstage-plugin-roadmap-common';
+import styles from './MentionMarkdown.module.css';
 
 const nameFromRef = (entityRef: string) =>
   entityRef.split('/').pop() ?? entityRef;
@@ -46,13 +47,7 @@ const useDisplayNames = (entityRefs: string[]) => {
  * Renders Markdown and turns every `@user:namespace/name` mention into a link
  * to that user's catalog page, labelled with their current display name.
  */
-export const MentionMarkdown = ({
-  content,
-  className,
-}: {
-  content: string;
-  className?: string;
-}) => {
+export const MentionMarkdown = ({ content }: { content: string }) => {
   const entityLink = useEntityRefLink();
   const names = useDisplayNames(findUserMentions(content));
 
@@ -68,5 +63,5 @@ export const MentionMarkdown = ({
     [content, names, entityLink],
   );
 
-  return <MarkdownContent content={markdown} className={className} />;
+  return <MarkdownContent content={markdown} className={styles.markdown} />;
 };

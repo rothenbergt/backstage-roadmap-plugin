@@ -36,7 +36,7 @@ export const VoteButton = ({
       }}
       aria-label={`${
         hasVoted ? 'Remove vote from' : 'Vote for'
-      } ${title}, ${voteCount} votes`}
+      } ${title}, ${voteCount} ${voteCount === 1 ? 'vote' : 'votes'}`}
       iconStart={<RiArrowUpSLine />}
     >
       {voteCount}

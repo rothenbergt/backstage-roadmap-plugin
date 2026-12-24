@@ -51,6 +51,13 @@ export const CommentSection = ({
   const maxCommentLength = 1000;
   const rootRef = useRef<HTMLDivElement>(null);
   const refocusField = useRef(false);
+  // Set as soon as a post starts. The pending flag only updates on the next
+  // render, which is too late to stop a double click. It is released once
+  // the field has been emptied, so the old text cannot be posted again.
+  const posting = useRef(false);
+  useEffect(() => {
+    posting.current = false;
+  }, [commentText]);
 
   // After posting, go back to the field, ready for the next comment. The
   // field is disabled while the request runs, so wait until it is done.
@@ -131,11 +138,15 @@ export const CommentSection = ({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (!validateComment()) {
+    if (posting.current || !validateComment()) {
       return;
     }
 
+    posting.current = true;
     addComment(commentText, {
+      onError: () => {
+        posting.current = false;
+      },
       onSuccess: () => {
         toastApi.post({
           title: 'Comment added successfully!',
@@ -208,9 +219,7 @@ export const CommentSection = ({
                 )}
               </Flex>
 
-              <div className={styles.commentText}>
-                <MentionMarkdown content={comment.text} />
-              </div>
+              <MentionMarkdown content={comment.text} />
             </Flex>
           ))}
         </Flex>

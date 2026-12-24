@@ -19,16 +19,9 @@
   overflow-wrap: anywhere;
 }
 
-.description {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.description p {
-  margin: 0;
-}
-
+/* Wraps on a narrow screen, so the status and delete controls stay inside */
 .voteBox {
+  flex-wrap: wrap;
   padding: var(--bui-space-3) var(--bui-space-4);
   border: 1px solid var(--bui-border-1);
   border-radius: var(--bui-radius-3);

@@ -100,12 +100,10 @@ export const FeatureDetailsDrawer = ({
   const [detailsError, setDetailsError] = useState('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  const { data: feature, isLoading, error } = useFeature(featureId);
   const { data: isAdmin = false } = useAdminStatus();
   const { data: boardConfig } = useBoardConfig();
   const {
     mutate: updateStatus,
-    isPending: isUpdating,
     error: updateError,
     isSuccess: isUpdateSuccess,
     data: updatedFeature,
@@ -118,8 +116,16 @@ export const FeatureDetailsDrawer = ({
   const {
     mutate: deleteFeature,
     isPending: isDeletingFeature,
+    isSuccess: isFeatureDeleted,
     error: deleteFeatureError,
   } = useDeleteFeature();
+  // Once a delete is under way the feature is not loaded again. A refresh
+  // would only find it gone and report an error while the drawer closes.
+  const {
+    data: feature,
+    isLoading,
+    error,
+  } = useFeature(featureId, !isDeletingFeature && !isFeatureDeleted);
 
   useEffect(() => {
     identityApi.getBackstageIdentity().then(identity => {
@@ -232,7 +238,8 @@ export const FeatureDetailsDrawer = ({
       );
     }
 
-    if (error) {
+    // Only when there is nothing to show, like on the board
+    if (error && !feature) {
       return (
         <>
           <DialogHeader>Feature details</DialogHeader>
@@ -379,9 +386,7 @@ export const FeatureDetailsDrawer = ({
                     </TooltipTrigger>
                   )}
                 </Flex>
-                <div className={styles.description}>
-                  <MentionMarkdown content={feature.description} />
-                </div>
+                <MentionMarkdown content={feature.description} />
               </>
             )}
 
@@ -422,6 +427,8 @@ export const FeatureDetailsDrawer = ({
                     <Select
                       label="Status"
                       value={feature.status}
+                      // Stays enabled while saving so it keeps keyboard
+                      // focus, and Escape still closes the drawer.
                       onChange={value =>
                         value &&
                         updateStatus({
@@ -429,9 +436,12 @@ export const FeatureDetailsDrawer = ({
                           status: value as FeatureStatus,
                         })
                       }
-                      isDisabled={isUpdating}
+                      // A hidden column is offered only to the features
+                      // that are in it, so their status still shows.
                       options={boardConfig.columns
-                        .filter(col => col.visible)
+                        .filter(
+                          col => col.visible || col.status === feature.status,
+                        )
                         .map(col => ({ id: col.status, label: col.title }))}
                     />
                   )}

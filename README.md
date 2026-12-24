@@ -273,6 +273,8 @@ The backend registers three actions with the Backstage [actions registry](https:
 - `roadmap:get-feature` returns one feature with its comments
 - `roadmap:suggest-feature` suggests a new feature
 
+MCP clients see these tools with a dot instead of the colon, for example `roadmap.list-features`.
+
 Actions run as the calling user and follow the same rules as the UI. A suggestion needs the `roadmap.create` permission and sends the usual notifications and events. To expose them, install `@backstage/plugin-mcp-actions-backend` and add the plugin as an action source:
 
 ```yaml

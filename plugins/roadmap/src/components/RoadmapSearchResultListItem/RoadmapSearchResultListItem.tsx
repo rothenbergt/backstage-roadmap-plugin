@@ -24,6 +24,8 @@ const useStyles = makeStyles(theme => ({
     flexDirection: 'column',
     alignItems: 'flex-start',
     minWidth: 0,
+    // A long word or URL must not push the page wider than the window
+    overflowWrap: 'anywhere',
   },
   icon: {
     marginTop: theme.spacing(1),
@@ -153,7 +155,9 @@ export const RoadmapSearchResultListItem = (
               component="span"
               variant="body2"
               className={classes.metaEntry}
-              aria-label={`${result.votes} votes`}
+              aria-label={`${result.votes} ${
+                result.votes === 1 ? 'vote' : 'votes'
+              }`}
             >
               <ThumbUpOutlinedIcon className={classes.metaIcon} />
               {result.votes}
