@@ -69,7 +69,7 @@ Comments follow the same conventions (`featureId`, `createdAt`, `updatedAt`).
 - `GET /features/board-config`: Resolved board columns (labels, visibility, retention settings) and UI capability flags for the active datasource.
 - `GET /features`: Roadmap features for the board. With the **database** datasource, the list is filtered server-side using merged board config: hidden columns (`visible: false`) are omitted, and per-status **retention** hides stale items from this response. GitLab mode returns the existing issue list (no retention filtering added server-side).
 - `GET /features?includeBeyondRetention=true`: **Database only.** Same column-visibility rules as the default list, but items past their retention window are included. Ignored when `roadmap.source` is `gitlab`.
-- `POST /features`: Create a new feature suggestion
+- `POST /features`: Create a new feature suggestion. The title can be up to 100 characters and the description up to 5,000.
 - `GET /features/:id`: Get a specific feature
 - `PUT /features/:id/status`: Update feature status (admin only)
 - `PUT /features/:id`: Update title and/or description (**database** only; admins always; non-admins only when they are the author and the feature is **Suggested**). Returns **501** for GitLab.
@@ -87,11 +87,18 @@ Comments follow the same conventions (`featureId`, `createdAt`, `updatedAt`).
 - `POST /votes/:featureId`: Toggle a vote on a feature
 - `GET /votes/:featureId/count`: Get vote count for a feature
 - `GET /votes/counts?ids=123,456`: Get vote counts for multiple features
+- `GET /votes/user/batch?ids=123,456`: Check which of several features the current user has voted for
 - `GET /votes/:featureId/user`: Check if current user has voted
+
+The two batch routes take up to 250 ids per request. `/votes/counts` leaves out ids that do not exist.
 
 ### Permissions
 
 - `GET /permissions/check-admin`: Check if current user is an admin
+
+### Health
+
+- `GET /health`: Returns `{ "status": "ok" }`
 
 ## Actions
 
@@ -100,6 +107,8 @@ Registered with the Backstage actions registry, which the MCP Actions Backend ex
 - `roadmap:list-features`: Features for the board, same list as `GET /features`. Optional `status` filter.
 - `roadmap:get-feature`: A feature and its comments
 - `roadmap:suggest-feature`: Create a new feature suggestion, same checks and side effects as `POST /features`
+
+These are the registry ids. MCP clients see the tools with a dot instead of the colon, for example `roadmap.list-features`.
 
 ## Development
 

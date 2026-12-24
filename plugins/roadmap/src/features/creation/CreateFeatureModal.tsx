@@ -14,7 +14,7 @@ import { useCreateFeature } from '../../hooks';
 import { MentionTextField, StatusChip, VoteButton } from '../../components';
 import { useSimilarFeatures } from './useSimilarFeatures';
 import { humanizeUserMentions } from '@rothenbergt/backstage-plugin-roadmap-common';
-import { TITLE_MAX_LENGTH } from '../limits';
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from '../limits';
 import styles from './CreateFeatureModal.module.css';
 
 type CreateFeatureModalProps = {
@@ -165,6 +165,7 @@ export const CreateFeatureModal = ({
               label="Description"
               value={description}
               onChange={setDescription}
+              maxLength={DESCRIPTION_MAX_LENGTH}
               minRows={4}
               required
               disabled={isPending}

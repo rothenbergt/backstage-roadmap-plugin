@@ -24,12 +24,16 @@ type Mention = { start: number; end: number; query: string };
 // then the characters typed so far. A finished mention (`@user:default/jane`)
 // contains `:` and `/`, so putting the caret back on one does not reopen it.
 const MENTION_BEFORE_CARET = /(?:^|[\s([{])@([^\s@:/]*)$/;
+// The same goes for a caret at the start of one, where the rest of it
+// (`er:default/jane`) comes after the caret.
+const REST_OF_FINISHED_MENTION = /^[a-z]*:[^\s@/]+\//i;
 
 const findMention = (text: string, caret: number): Mention | null => {
   const match = MENTION_BEFORE_CARET.exec(text.slice(0, caret));
-  return match
-    ? { start: caret - match[1].length - 1, end: caret, query: match[1] }
-    : null;
+  if (!match || REST_OF_FINISHED_MENTION.test(text.slice(caret))) {
+    return null;
+  }
+  return { start: caret - match[1].length - 1, end: caret, query: match[1] };
 };
 
 type MentionTextFieldProps = {
@@ -37,7 +41,7 @@ type MentionTextFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** Longer text is rejected, including a mention that would not fit. */
+  /** The field stops at this length. A mention that would not fit is not inserted. */
   maxLength?: number;
   minRows?: number;
   placeholder?: string;
@@ -234,11 +238,9 @@ export const MentionTextField = ({
         isDisabled={disabled}
         isRequired={required}
         isInvalid={error}
+        maxLength={maxLength}
         aria-describedby={helperText ? helperId : undefined}
         onChange={text => {
-          if (maxLength !== undefined && text.length > maxLength) {
-            return;
-          }
           onChange(text);
           updateMention(text, inputRef.current?.selectionStart ?? null);
         }}

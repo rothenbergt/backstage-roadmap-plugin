@@ -44,7 +44,11 @@ export class CommentsStore {
 
     const rows = await this.knex<CommentRow>('comments')
       .where({ feature_id: featureId })
-      .orderBy('created_at', 'desc')
+      // The id settles the order of comments made in the same second
+      .orderBy([
+        { column: 'created_at', order: 'desc' },
+        { column: 'id', order: 'desc' },
+      ])
       .select('*');
     return rows.map(mapCommentRow);
   }

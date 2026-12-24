@@ -96,7 +96,7 @@ const FeatureList = (props: RoadmapHomeWidgetSettings) => {
             aria-pressed={hasVoted}
             aria-label={`${
               hasVoted ? 'Remove vote from' : 'Vote for'
-            } ${title}, ${votes} votes`}
+            } ${title}, ${votes} ${votes === 1 ? 'vote' : 'votes'}`}
             onPress={() => handleVote(id, hasVoted)}
             iconStart={hasVoted ? <RiThumbUpFill /> : <RiThumbUpLine />}
           >

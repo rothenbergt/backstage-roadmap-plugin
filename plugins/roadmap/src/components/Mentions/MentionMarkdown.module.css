@@ -1,0 +1,22 @@
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+/* Keeps the line breaks typed inside a paragraph. Only there, so the
+   newlines between blocks do not turn into blank space. */
+.markdown p {
+  white-space: pre-wrap;
+}
+
+.markdown :first-child {
+  margin-top: 0;
+}
+
+.markdown :last-child {
+  margin-bottom: 0;
+}
+
+/* A long line of code scrolls inside its own block */
+.markdown pre {
+  overflow-x: auto;
+}

@@ -38,7 +38,7 @@ import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
 import { Progress, ResponseErrorPanel } from '@backstage/core-components';
 import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-import { TITLE_MAX_LENGTH } from '../limits';
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from '../limits';
 import styles from './FeatureDetailsDrawer.module.css';
 
 type FeatureDetailsDrawerProps = {
@@ -100,7 +100,6 @@ export const FeatureDetailsDrawer = ({
   const [detailsError, setDetailsError] = useState('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  const { data: feature, isLoading, error } = useFeature(featureId);
   const { data: isAdmin = false } = useAdminStatus();
   const { data: boardConfig } = useBoardConfig();
   const {
@@ -118,8 +117,16 @@ export const FeatureDetailsDrawer = ({
   const {
     mutate: deleteFeature,
     isPending: isDeletingFeature,
+    isSuccess: isFeatureDeleted,
     error: deleteFeatureError,
   } = useDeleteFeature();
+  // Once a delete is under way the feature is not loaded again. A refresh
+  // would only find it gone and report an error while the drawer closes.
+  const {
+    data: feature,
+    isLoading,
+    error,
+  } = useFeature(featureId, !isDeletingFeature && !isFeatureDeleted);
 
   useEffect(() => {
     identityApi.getBackstageIdentity().then(identity => {
@@ -342,6 +349,7 @@ export const FeatureDetailsDrawer = ({
                   minRows={4}
                   value={descriptionDraft}
                   onChange={setDescriptionDraft}
+                  maxLength={DESCRIPTION_MAX_LENGTH}
                   disabled={isSavingDetails}
                 />
                 <Flex gap="2">
@@ -379,9 +387,7 @@ export const FeatureDetailsDrawer = ({
                     </TooltipTrigger>
                   )}
                 </Flex>
-                <div className={styles.description}>
-                  <MentionMarkdown content={feature.description} />
-                </div>
+                <MentionMarkdown content={feature.description} />
               </>
             )}
 
@@ -422,16 +428,22 @@ export const FeatureDetailsDrawer = ({
                     <Select
                       label="Status"
                       value={feature.status}
+                      // Stays enabled while saving so it keeps keyboard
+                      // focus, and Escape still closes the drawer.
                       onChange={value =>
                         value &&
+                        !isUpdating &&
                         updateStatus({
                           id: featureId,
                           status: value as FeatureStatus,
                         })
                       }
-                      isDisabled={isUpdating}
+                      // A hidden column is offered only to the features
+                      // that are in it, so their status still shows.
                       options={boardConfig.columns
-                        .filter(col => col.visible)
+                        .filter(
+                          col => col.visible || col.status === feature.status,
+                        )
                         .map(col => ({ id: col.status, label: col.title }))}
                     />
                   )}

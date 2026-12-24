@@ -9,15 +9,6 @@
   border-radius: var(--bui-radius-3);
 }
 
-.commentText {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.commentText p {
-  margin: 0;
-}
-
 .counter {
   margin-right: auto;
 }

@@ -2,6 +2,7 @@ import { ActionsRegistryService } from '@backstage/backend-plugin-api/alpha';
 import { FeatureStatus } from '@rothenbergt/backstage-plugin-roadmap-common';
 import { RouterOptions } from '../routes/router';
 import { CommentService } from '../services/CommentService';
+import { DESCRIPTION_MAX_LENGTH } from '../services/FeatureService';
 import {
   createFeatureServices,
   suggestFeature,
@@ -48,7 +49,7 @@ export function registerRoadmapActions(
     name: 'list-features',
     title: 'List Roadmap Features',
     description:
-      'List the features on the roadmap board with their status and vote count, optionally only those in one status.',
+      'List the features on the roadmap board with their status and vote count, optionally only those in one status. Features in a status whose column is hidden on the board are not listed.',
     attributes: { readOnly: true, destructive: false, idempotent: true },
     schema: {
       input: z =>
@@ -115,6 +116,7 @@ export function registerRoadmapActions(
           title: z.string().max(100).describe('Short title of the feature'),
           description: z
             .string()
+            .max(DESCRIPTION_MAX_LENGTH)
             .describe('What the feature is and why it is useful (markdown)'),
         }),
       output: z => z.object({ feature: featureSchema(z) }),

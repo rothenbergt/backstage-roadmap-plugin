@@ -188,13 +188,14 @@ export const RoadmapBoard = () => {
     );
   }
 
-  if (configError || error) {
+  // Only when there is nothing to show. If a refresh in the background
+  // fails, the board that is already loaded stays.
+  const loadError = (!boardConfig && configError) || (!features && error);
+  if (loadError) {
     return (
       <ResponseErrorPanel
         error={
-          (configError ?? error) instanceof Error
-            ? (configError ?? error)!
-            : new Error(String(configError ?? error))
+          loadError instanceof Error ? loadError : new Error(String(loadError))
         }
       />
     );

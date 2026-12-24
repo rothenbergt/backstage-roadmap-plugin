@@ -14,34 +14,41 @@ jest.mock('../../hooks', () => ({
   useDeleteComment: () => ({ mutate: jest.fn(), isPending: false }),
 }));
 
-describe('CommentSection', () => {
-  it('posts a comment with the mentioned user', async () => {
-    const catalogApi = {
-      queryEntities: jest.fn().mockResolvedValue({
-        items: [
-          {
-            apiVersion: 'backstage.io/v1alpha1',
-            kind: 'User',
-            metadata: { name: 'j.lestein', namespace: 'default' },
-          },
-        ],
-        totalItems: 1,
-        pageInfo: {},
-      }),
-    };
+const catalogApi = {
+  queryEntities: jest.fn().mockResolvedValue({
+    items: [
+      {
+        apiVersion: 'backstage.io/v1alpha1',
+        kind: 'User',
+        metadata: { name: 'j.lestein', namespace: 'default' },
+      },
+    ],
+    totalItems: 1,
+    pageInfo: {},
+  }),
+};
 
-    await renderInTestApp(
-      <TestApiProvider
-        apis={[
-          [catalogApiRef, catalogApi],
-          [coreApis.toast, { post: jest.fn() }],
-        ]}
-      >
-        <QueryClientProvider client={new QueryClient()}>
-          <CommentSection featureId="feature-1" />
-        </QueryClientProvider>
-      </TestApiProvider>,
-    );
+const renderSection = () =>
+  renderInTestApp(
+    <TestApiProvider
+      apis={[
+        [catalogApiRef, catalogApi],
+        [coreApis.toast, { post: jest.fn() }],
+      ]}
+    >
+      <QueryClientProvider client={new QueryClient()}>
+        <CommentSection featureId="feature-1" />
+      </QueryClientProvider>
+    </TestApiProvider>,
+  );
+
+describe('CommentSection', () => {
+  beforeEach(() => {
+    mockAddComment.mockReset();
+  });
+
+  it('posts a comment with the mentioned user', async () => {
+    await renderSection();
 
     await userEvent.type(screen.getByLabelText('Add a comment'), '@jos');
     await userEvent.click(await screen.findByRole('option'));
@@ -55,5 +62,16 @@ describe('CommentSection', () => {
         expect.objectContaining({ onSuccess: expect.any(Function) }),
       ),
     );
+  });
+
+  it('posts once when the button is double clicked', async () => {
+    await renderSection();
+
+    await userEvent.type(screen.getByLabelText('Add a comment'), 'Nice idea');
+    await userEvent.dblClick(
+      screen.getByRole('button', { name: /post comment/i }),
+    );
+
+    expect(mockAddComment).toHaveBeenCalledTimes(1);
   });
 });

@@ -59,6 +59,11 @@ describe('HTTP contract (real database)', () => {
     app.use('/features', featuresRouter(options));
     app.use('/comments', commentsRouter(options));
     app.use('/votes', votesRouter(options));
+    app.use(((err: any, _req: any, res: any, _next: any) => {
+      res
+        .status(err.name === 'InputError' ? 400 : 500)
+        .json({ error: { message: err.message } });
+    }) as express.ErrorRequestHandler);
 
     await new Promise<void>(resolve => {
       server = http.createServer(app);
@@ -134,5 +139,36 @@ describe('HTTP contract (real database)', () => {
     });
     expect(voteRes.status).toBe(200);
     expect(await voteRes.json()).toEqual({ voteAdded: true, voteCount: 1 });
+  });
+
+  it('limits the description length on create and on edit', async () => {
+    const send = (method: string, path: string, body: unknown) =>
+      fetch(`${baseUrl}${path}`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const longest = 'y'.repeat(5000);
+
+    const created = await send('POST', '/features', {
+      title: 'Longest allowed',
+      description: longest,
+    });
+    expect(created.status).toBe(201);
+    const { id } = await created.json();
+
+    const tooLong = await send('POST', '/features', {
+      title: 'Too long',
+      description: `${longest}y`,
+    });
+    expect(tooLong.status).toBe(400);
+    expect((await tooLong.json()).error.message).toBe(
+      'Description cannot be longer than 5000 characters',
+    );
+
+    const edit = await send('PUT', `/features/${id}`, {
+      description: `${longest}y`,
+    });
+    expect(edit.status).toBe(400);
   });
 });

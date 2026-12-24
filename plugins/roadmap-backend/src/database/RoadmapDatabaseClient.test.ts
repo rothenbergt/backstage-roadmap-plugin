@@ -9,8 +9,8 @@ const migrationsDir = `${__dirname}/../../migrations`;
 // The first Postgres case also waits for the test container to start
 jest.setTimeout(60_000);
 
-// Runs against every locally supported engine: sqlite always, postgres when
-// Docker (or a connection string env var) is available, as in CI.
+// Runs on sqlite always, and on Postgres too when a connection string env var
+// is set (as in CI) or when CI=1 and Docker is running.
 describe('RoadmapDatabaseClient', () => {
   const databases = TestDatabases.create({
     ids: ['SQLITE_3', 'POSTGRES_16'],
@@ -247,6 +247,28 @@ describe('RoadmapDatabaseClient', () => {
         'Already planned',
         'Moves later',
       ]);
+    },
+  );
+
+  it.each(databases.eachSupportedId())(
+    'lists comments newest first, also within the same second, %p',
+    async databaseId => {
+      const client = await createClient(databaseId);
+      const feature = await client.addFeature({
+        title: 'A',
+        description: 'B',
+        author: 'user:default/guest',
+      });
+      for (const text of ['first', 'second', 'third']) {
+        await client.addComment({
+          featureId: feature.id,
+          text,
+          author: 'user:default/alice',
+        });
+      }
+
+      const comments = await client.getCommentsByFeatureId(feature.id);
+      expect(comments.map(c => c.text)).toEqual(['third', 'second', 'first']);
     },
   );
 });

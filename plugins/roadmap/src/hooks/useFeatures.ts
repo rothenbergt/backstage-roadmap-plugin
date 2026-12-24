@@ -17,6 +17,9 @@ export const useFeatures = (includeBeyondRetention = false) => {
 
   return useQuery({
     queryKey: ['roadmap', 'features', { includeBeyondRetention }],
+    // Live updates only arrive while the board is open, so coming back to
+    // it shows the cached board and then catches up.
+    refetchOnMount: 'always',
     // Fallback polling so an always-focused board without the signals
     // plugin still picks up other users' changes eventually.
     refetchInterval: 5 * 60 * 1000,
@@ -40,17 +43,18 @@ export const useFeatures = (includeBeyondRetention = false) => {
 /**
  * Hook for fetching a single feature by ID
  */
-export const useFeature = (featureId: string) => {
+export const useFeature = (featureId: string, enabled = true) => {
   const api = useApi(roadmapApiRef);
 
   return useQuery({
     queryKey: ['roadmap', 'feature', featureId],
+    refetchOnMount: 'always',
     queryFn: async () => {
       const feature = await api.getFeatureById(featureId);
       const hasVoted = await api.hasVoted(feature.id);
       return { ...feature, hasVoted };
     },
-    enabled: Boolean(featureId),
+    enabled: enabled && Boolean(featureId),
   });
 };
 
