@@ -120,7 +120,10 @@ test.describe('contributor: suggests, votes, comments', () => {
     await page.getByLabel('Add a comment').fill(comment);
     await page.getByRole('button', { name: 'Post Comment' }).click();
 
-    await expect(page.getByText(comment)).toBeVisible();
+    // Look in the comment list only. The field still holds the same text
+    // until the request finishes.
+    await expect(page.getByRole('listitem').getByText(comment)).toBeVisible();
+    await expect(page.getByLabel('Add a comment')).toHaveValue('');
   });
 });
 

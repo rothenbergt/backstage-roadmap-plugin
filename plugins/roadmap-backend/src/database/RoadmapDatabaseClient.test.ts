@@ -6,6 +6,9 @@ import { RoadmapDatabaseClient } from './RoadmapDatabaseClient';
 
 const migrationsDir = `${__dirname}/../../migrations`;
 
+// The first Postgres case also waits for the test container to start
+jest.setTimeout(60_000);
+
 // Runs against every locally supported engine: sqlite always, postgres when
 // Docker (or a connection string env var) is available, as in CI.
 describe('RoadmapDatabaseClient', () => {
