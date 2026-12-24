@@ -11,7 +11,7 @@
 
 The Backstage Roadmap Plugin takes roadmaps out of hidden places like Confluence and puts them front and center. Teams can share what’s coming up, while users get to chime in by suggesting features, voting on ideas, and adding comments. It’s all about creating a space where feedback flows easily, and everyone helps shape the future of the platform together.
 
-🚀 **Requirements:** Backstage 1.58 or newer and Node.js 24 or 26.
+🚀 **Requirements:** Backstage 1.58 or newer and Node.js 24 (24.15 or newer) or 26 (26.13 or newer).
 
 | Backstage   | Node.js  | roadmap    | roadmap-backend | roadmap-common | search-backend-module-roadmap |
 | ----------- | -------- | ---------- | --------------- | -------------- | ----------------------------- |
@@ -21,7 +21,7 @@ The Backstage Roadmap Plugin takes roadmaps out of hidden places like Confluence
 
 The 1.55 line was built and tested on Backstage 1.55.3. It has not been tested on 1.56.
 
-Not on Backstage 1.58 yet? Install the line that matches your Backstage version. On 1.57, use `yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap@~3.0.0` and `yarn --cwd packages/backend add @rothenbergt/backstage-plugin-roadmap-backend@~2.0.0` (plus `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.3.0` if you use search). On 1.55, use the same commands with `@^2.6.0`, `@^1.3.0` and `@~0.2.3`.
+Not on Backstage 1.58 yet? Install the line that matches your Backstage version. On 1.57, use `yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap@~3.0.0` and `yarn --cwd packages/backend add @rothenbergt/backstage-plugin-roadmap-backend@~2.0.0` (plus `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.3.0` if you use search). On 1.55, use the same commands with `@^2.6.0`, `@^1.3.0` and `@~0.2.3`. If your `package.json` already has a caret range such as `^3.0.0`, change it to the range above. A caret range moves you to the 1.58 line the next time you upgrade the plugin.
 
 ## 📸 Screenshots
 

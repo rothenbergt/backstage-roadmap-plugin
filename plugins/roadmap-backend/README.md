@@ -119,7 +119,7 @@ Optional `roadmap.page` sets the page header text returned by `GET /features/boa
 
 ### GitLab datasource freeze
 
-When `roadmap.source` is `gitlab`, behavior stays limited to what the GitLab integration already supported: read/list, create feature and comment, voting, and admin status changes via labels. New capabilities (title/description edit, deletes, creator self-service edit/delete, reorder, retention and `includeBeyondRetention`) are **not** implemented for GitLab; related routes return **501 Not Implemented** and the frontend hides those actions based on `GET /features/board-config` capabilities.
+When `roadmap.source` is `gitlab`, behavior stays limited to what the GitLab integration already supported: read/list, create feature and comment, voting, and admin status changes via labels. New capabilities (title/description edit, deletes, creator self-service edit/delete, reorder, retention and `includeBeyondRetention`) are **not** implemented for GitLab. The edit, delete and reorder routes return **501 Not Implemented**, the `includeBeyondRetention` parameter is ignored, and the frontend hides those actions based on `GET /features/board-config` capabilities.
 
 ### Database Schema
 
