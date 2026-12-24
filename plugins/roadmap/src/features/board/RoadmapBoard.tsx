@@ -192,13 +192,7 @@ export const RoadmapBoard = () => {
   // fails, the board that is already loaded stays.
   const loadError = (!boardConfig && configError) || (!features && error);
   if (loadError) {
-    return (
-      <ResponseErrorPanel
-        error={
-          loadError instanceof Error ? loadError : new Error(String(loadError))
-        }
-      />
-    );
+    return <ResponseErrorPanel error={loadError} />;
   }
 
   return (

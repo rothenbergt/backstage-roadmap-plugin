@@ -71,7 +71,8 @@ const FeatureList = (props: RoadmapHomeWidgetSettings) => {
     );
   }
 
-  if (error) {
+  // Only when there is nothing to show, like on the board
+  if (error && !features) {
     return <ResponseErrorPanel error={error} />;
   }
 

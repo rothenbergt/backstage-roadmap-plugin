@@ -153,9 +153,12 @@ describe('MentionTextField', () => {
     await userEvent.click((await screen.findAllByRole('option'))[1]);
     expect(input).toHaveValue('@user:default/josie ');
 
+    // The field puts the caret after the mention in the next frame
+    await new Promise(resolve => requestAnimationFrame(resolve));
     // Back to just after "@u"
     await userEvent.keyboard('{ArrowLeft>18/}');
 
+    expect(input).toHaveProperty('selectionStart', 2);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });

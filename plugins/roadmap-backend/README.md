@@ -69,7 +69,7 @@ Comments follow the same conventions (`featureId`, `createdAt`, `updatedAt`).
 - `GET /features/board-config`: Resolved board columns (labels, visibility, retention settings) and UI capability flags for the active datasource.
 - `GET /features`: Roadmap features for the board. With the **database** datasource, the list is filtered server-side using merged board config: hidden columns (`visible: false`) are omitted, and per-status **retention** hides stale items from this response. GitLab mode returns the existing issue list (no retention filtering added server-side).
 - `GET /features?includeBeyondRetention=true`: **Database only.** Same column-visibility rules as the default list, but items past their retention window are included. Ignored when `roadmap.source` is `gitlab`.
-- `POST /features`: Create a new feature suggestion. The title can be up to 100 characters and the description up to 5,000.
+- `POST /features`: Create a new feature suggestion. The title can be up to 100 characters and the description up to 5,000. The same limits apply to edits.
 - `GET /features/:id`: Get a specific feature
 - `PUT /features/:id/status`: Update feature status (admin only)
 - `PUT /features/:id`: Update title and/or description (**database** only; admins always; non-admins only when they are the author and the feature is **Suggested**). Returns **501** for GitLab.
@@ -90,7 +90,7 @@ Comments follow the same conventions (`featureId`, `createdAt`, `updatedAt`).
 - `GET /votes/user/batch?ids=123,456`: Check which of several features the current user has voted for
 - `GET /votes/:featureId/user`: Check if current user has voted
 
-The two batch routes take up to 250 ids per request. `/votes/counts` leaves out ids that do not exist.
+The two batch routes take up to 250 ids per request.
 
 ### Permissions
 

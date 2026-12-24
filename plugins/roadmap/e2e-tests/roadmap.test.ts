@@ -201,11 +201,14 @@ test.describe('board: stays up to date', () => {
     await card.getByRole('button', { name: /^Vote for/ }).click();
     await failed;
 
-    // The vote went through, and the board is still there to show it
+    // The vote went through, and the board is still there to use
     await expect(
       card.getByRole('button', { name: /^Remove vote from/ }),
     ).toHaveText('1');
-    await expect(page.getByText('503')).toBeHidden();
+    await openDetails(page, title);
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: title }),
+    ).toBeVisible();
   });
 
   test('coming back to the board shows what changed in the meantime', async ({

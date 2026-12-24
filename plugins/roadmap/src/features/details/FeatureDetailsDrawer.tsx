@@ -38,7 +38,7 @@ import { parseEntityRef, stringifyEntityRef } from '@backstage/catalog-model';
 import { Progress, ResponseErrorPanel } from '@backstage/core-components';
 import { coreApis, useApi } from '@backstage/frontend-plugin-api';
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from '../limits';
+import { TITLE_MAX_LENGTH } from '../limits';
 import styles from './FeatureDetailsDrawer.module.css';
 
 type FeatureDetailsDrawerProps = {
@@ -104,7 +104,6 @@ export const FeatureDetailsDrawer = ({
   const { data: boardConfig } = useBoardConfig();
   const {
     mutate: updateStatus,
-    isPending: isUpdating,
     error: updateError,
     isSuccess: isUpdateSuccess,
     data: updatedFeature,
@@ -239,7 +238,8 @@ export const FeatureDetailsDrawer = ({
       );
     }
 
-    if (error) {
+    // Only when there is nothing to show, like on the board
+    if (error && !feature) {
       return (
         <>
           <DialogHeader>Feature details</DialogHeader>
@@ -349,7 +349,6 @@ export const FeatureDetailsDrawer = ({
                   minRows={4}
                   value={descriptionDraft}
                   onChange={setDescriptionDraft}
-                  maxLength={DESCRIPTION_MAX_LENGTH}
                   disabled={isSavingDetails}
                 />
                 <Flex gap="2">
@@ -432,7 +431,6 @@ export const FeatureDetailsDrawer = ({
                       // focus, and Escape still closes the drawer.
                       onChange={value =>
                         value &&
-                        !isUpdating &&
                         updateStatus({
                           id: featureId,
                           status: value as FeatureStatus,
