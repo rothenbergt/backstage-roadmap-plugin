@@ -8,7 +8,7 @@ import { test, expect, Page } from '@playwright/test';
  * (app-config.yaml), so the browser can exercise visitor, contributor, and
  * admin flows. What guest-only auth cannot cover here - that non-admins are
  * denied admin actions - is covered by the backend persona contract tests
- * (plugins/roadmap-backend/src/routes/personaContract.test.ts).
+ * (plugins/roadmap-backend/src/integration/personaContract.test.ts).
  */
 
 async function suggestFeature(page: Page, title: string, description: string) {
@@ -120,7 +120,10 @@ test.describe('contributor: suggests, votes, comments', () => {
     await page.getByLabel('Add a comment').fill(comment);
     await page.getByRole('button', { name: 'Post Comment' }).click();
 
-    await expect(page.getByText(comment)).toBeVisible();
+    // Look in the comment list only. The field still holds the same text
+    // until the request finishes.
+    await expect(page.getByRole('listitem').getByText(comment)).toBeVisible();
+    await expect(page.getByLabel('Add a comment')).toHaveValue('');
   });
 });
 

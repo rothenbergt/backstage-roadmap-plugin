@@ -58,6 +58,7 @@ const roadmapHomeWidget = HomePageWidgetBlueprint.make({
  */
 export const roadmapPlugin = createFrontendPlugin({
   pluginId: 'roadmap',
+  info: { packageJson: () => import('../package.json') },
   title: 'Roadmap',
   icon: <RiRoadMapLine />,
   extensions: [

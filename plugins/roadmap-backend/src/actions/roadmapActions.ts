@@ -1,7 +1,4 @@
-import {
-  ActionsRegistryActionOptions,
-  ActionsRegistryService,
-} from '@backstage/backend-plugin-api/alpha';
+import { ActionsRegistryService } from '@backstage/backend-plugin-api/alpha';
 import { FeatureStatus } from '@rothenbergt/backstage-plugin-roadmap-common';
 import { RouterOptions } from '../routes/router';
 import { CommentService } from '../services/CommentService';
@@ -12,7 +9,10 @@ import {
 
 // The zod instance the registry hands to schema callbacks.
 type Zod = Parameters<
-  ActionsRegistryActionOptions<any, any>['schema']['input']
+  Extract<
+    Parameters<ActionsRegistryService['register']>[0]['schema']['input'],
+    (...args: any[]) => unknown
+  >
 >[0];
 
 const featureSchema = (z: Zod) =>
