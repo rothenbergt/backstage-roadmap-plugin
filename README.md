@@ -4,23 +4,24 @@
 [![npm version](https://img.shields.io/npm/v/@rothenbergt/backstage-plugin-roadmap-backend?label=roadmap-backend)](https://www.npmjs.com/package/@rothenbergt/backstage-plugin-roadmap-backend)
 [![CI](https://github.com/rothenbergt/backstage-roadmap-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/rothenbergt/backstage-roadmap-plugin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Backstage](https://img.shields.io/badge/Backstage-1.57.4-brightgreen.svg)](https://backstage.io)
+[![Backstage](https://img.shields.io/badge/Backstage-1.58.0-brightgreen.svg)](https://backstage.io)
 [![Node](https://img.shields.io/badge/node-24%20%7C%2026-blue.svg)](https://nodejs.org)
 
 ## 🌟 Overview
 
 The Backstage Roadmap Plugin takes roadmaps out of hidden places like Confluence and puts them front and center. Teams can share what’s coming up, while users get to chime in by suggesting features, voting on ideas, and adding comments. It’s all about creating a space where feedback flows easily, and everyone helps shape the future of the platform together.
 
-🚀 **Requirements:** Backstage 1.57 or newer and Node.js 24 or 26.
+🚀 **Requirements:** Backstage 1.58 or newer and Node.js 24 or 26.
 
-| Backstage   | Node.js  | roadmap | roadmap-backend | roadmap-common | search-backend-module-roadmap |
-| ----------- | -------- | ------- | --------------- | -------------- | ----------------------------- |
-| 1.57 and up | 24 or 26 | 3.x     | 2.x             | 1.3.x          | 0.3.x                         |
-| 1.55        | 22 or 24 | 2.6.x   | 1.3.x           | 1.2.x          | 0.2.x                         |
+| Backstage   | Node.js  | roadmap    | roadmap-backend | roadmap-common | search-backend-module-roadmap |
+| ----------- | -------- | ---------- | --------------- | -------------- | ----------------------------- |
+| 1.58 and up | 24 or 26 | 3.1 and up | 2.1 and up      | 1.4 and up     | 0.4 and up                    |
+| 1.57        | 24 or 26 | 3.0.x      | 2.0.x           | 1.3.x          | 0.3.x                         |
+| 1.55        | 22 or 24 | 2.6.x      | 1.3.x           | 1.2.x          | 0.2.x                         |
 
-The older line was built and tested on Backstage 1.55.3. It has not been tested on 1.56.
+The 1.55 line was built and tested on Backstage 1.55.3. It has not been tested on 1.56.
 
-Not on Backstage 1.57 yet? Install the previous line with `yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap@^2.6.0` and `yarn --cwd packages/backend add @rothenbergt/backstage-plugin-roadmap-backend@^1.3.0` (plus `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.2.3` if you use search).
+Not on Backstage 1.58 yet? Install the line that matches your Backstage version. On 1.57, use `yarn --cwd packages/app add @rothenbergt/backstage-plugin-roadmap@~3.0.0` and `yarn --cwd packages/backend add @rothenbergt/backstage-plugin-roadmap-backend@~2.0.0` (plus `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.3.0` if you use search). On 1.55, use the same commands with `@^2.6.0`, `@^1.3.0` and `@~0.2.3`.
 
 ## 📸 Screenshots
 
@@ -410,7 +411,7 @@ In group mode, the plugin queries issues at the group level and caches the proje
 | `source`                  | Set to `gitlab` to enable the GitLab datasource (defaults to `database`)                                              |
 | `gitlab.apiBaseUrl`       | Base URL for the GitLab API                                                                                           |
 | `gitlab.token`            | Personal access token with API access to the project or group                                                         |
-| `gitlab.projectId`        | GitLab project ID (numeric) or URL-encoded path (e.g. `your-group/your-project`). Mutually exclusive with `groupId`   |
+| `gitlab.projectId`        | GitLab project ID (numeric) or path (e.g. `your-group/your-project`). Mutually exclusive with `groupId`               |
 | `gitlab.groupId`          | GitLab group ID or path. Queries roadmap issues across all projects in the group. Mutually exclusive with `projectId` |
 | `gitlab.defaultProjectId` | Project where new features are created when using group mode. Required for creating features in group mode            |
 
@@ -423,7 +424,7 @@ We welcome contributions! Here's how to get started.
 ### Development Setup
 
 1. Fork and clone the repository
-2. Install dependencies with `yarn install` (after changing Node major versions, rebuild native modules so **`better-sqlite3`** matches your runtime, otherwise `plugin.test.ts` integration cases are **skipped** while the rest of the suite still runs).
+2. Install dependencies with `yarn install`
 3. Start the dev environment with `yarn dev` (runs the standalone frontend at `localhost:3000` and backend at `localhost:7007` with guest auth, an in-memory database, an allow-all permission policy, plus the catalog, notifications, signals, and search backends so everything is testable locally)
 
    When testing notifications locally, you act as the guest user, and self-notifications are excluded, so the interesting sends target the second configured admin (`user:default/roadmap-admin` in the dev `app-config.yaml`). Create a feature as guest and watch the notifications backend logs (or `GET /api/notifications` with a token for that user). The dev frontend also has a Notifications page at `/notifications` and a customizable home page with the roadmap widget at `/home`. Search can be verified after the collator's initial delay with `GET /api/search/query?term=<word>`.

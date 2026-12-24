@@ -44,8 +44,8 @@ export interface Config {
       token: string;
 
       /**
-       * GitLab project ID (numeric) or URL-encoded path. Mutually exclusive
-       * with groupId.
+       * GitLab project ID (numeric) or path, such as your-group/your-project.
+       * Mutually exclusive with groupId.
        */
       projectId?: string;
 

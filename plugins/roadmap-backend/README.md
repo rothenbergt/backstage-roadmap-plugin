@@ -72,15 +72,15 @@ Comments follow the same conventions (`featureId`, `createdAt`, `updatedAt`).
 - `POST /features`: Create a new feature suggestion
 - `GET /features/:id`: Get a specific feature
 - `PUT /features/:id/status`: Update feature status (admin only)
-- `PUT /features/:id`: Update title and/or description (**database** only; admins always; non-admins only when they are the author and the feature is **Suggested**). Returns **403** for GitLab.
-- `DELETE /features/:id`: Delete a feature (**database** only; admin, or author on **Suggested**). Returns **403** for GitLab.
-- `PUT /features/reorder`: Reorder features within a status column (**database**, admin). Returns **403** for GitLab.
+- `PUT /features/:id`: Update title and/or description (**database** only; admins always; non-admins only when they are the author and the feature is **Suggested**). Returns **501** for GitLab.
+- `DELETE /features/:id`: Delete a feature (**database** only; admin, or author on **Suggested**). Returns **501** for GitLab.
+- `PUT /features/reorder`: Reorder features within a status column (**database**, admin). Returns **501** for GitLab.
 
 ### Comments
 
 - `GET /comments?featureId=123`: Get comments for a feature
 - `POST /comments`: Add a comment to a feature
-- `DELETE /comments/:commentId`: Delete a comment (**database**, admin). Returns **403** for GitLab.
+- `DELETE /comments/:commentId`: Delete a comment (**database**, admin). Returns **501** for GitLab.
 
 ### Votes
 
@@ -107,7 +107,7 @@ Registered with the Backstage actions registry, which the MCP Actions Backend ex
 
 Optional `roadmap.columns` merges with built-in defaults. Each entry may set:
 
-- `status`: One of the `FeatureStatus` values (`Suggested`, `Planned`, `InProgress`, `Completed`, `Declined`).
+- `status`: One of the `FeatureStatus` values (`Suggested`, `Planned`, `In Progress`, `Completed`, `Declined`).
 - `title`: Column label shown in the UI.
 - `visible`: When `false`, features in that status are omitted from list endpoints (default board keeps **In Progress** hidden).
 - `retentionDays` / `retentionAnchor` (`created` | `updated`): **Database** list filtering only; default list excludes older items; `includeBeyondRetention=true` opts in to the full set (still respecting hidden columns).
@@ -119,7 +119,7 @@ Optional `roadmap.page` sets the page header text returned by `GET /features/boa
 
 ### GitLab datasource freeze
 
-When `roadmap.source` is `gitlab`, behavior stays limited to what the GitLab integration already supported: read/list, create feature and comment, voting, and admin status changes via labels. New capabilities (title/description edit, deletes, creator self-service edit/delete, reorder, retention and `includeBeyondRetention`) are **not** implemented for GitLab; related routes return **403 Not allowed** and the frontend hides those actions based on `GET /features/board-config` capabilities.
+When `roadmap.source` is `gitlab`, behavior stays limited to what the GitLab integration already supported: read/list, create feature and comment, voting, and admin status changes via labels. New capabilities (title/description edit, deletes, creator self-service edit/delete, reorder, retention and `includeBeyondRetention`) are **not** implemented for GitLab; related routes return **501 Not Implemented** and the frontend hides those actions based on `GET /features/board-config` capabilities.
 
 ### Database Schema
 
@@ -142,6 +142,6 @@ This plugin follows Backstage's error handling patterns:
 - `InputError`: For validation failures (400 errors)
 - `NotFoundError`: When resources don't exist (404 errors)
 - `NotAllowedError`: For authorization failures (403 errors)
-- `ConflictError`: For database conflicts (409 errors)
+- `NotImplementedError`: For actions the GitLab datasource does not support (501 errors)
 
 Errors bubble up through layers to be handled by Backstage's middleware.
