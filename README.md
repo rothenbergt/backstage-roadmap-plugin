@@ -430,7 +430,7 @@ We welcome contributions! Here's how to get started.
    When testing notifications locally, you act as the guest user, and self-notifications are excluded, so the interesting sends target the second configured admin (`user:default/roadmap-admin` in the dev `app-config.yaml`). Create a feature as guest and watch the notifications backend logs (or `GET /api/notifications` with a token for that user). The dev frontend also has a Notifications page at `/notifications` and a customizable home page with the roadmap widget at `/home`. Search can be verified after the collator's initial delay with `GET /api/search/query?term=<word>`.
 
 4. Make your changes
-5. Run tests with `yarn test:all` (the database store tests also run against Postgres via [testcontainers](https://node.testcontainers.org/) when Docker is available. Set `BACKSTAGE_TEST_DISABLE_DOCKER=1` to run sqlite-only. CI provides Postgres as a service container and runs both.)
+5. Run tests with `yarn test:all` (locally the database store tests run on sqlite only. To run them on Postgres too, start Docker and set `CI=1`, or point `BACKSTAGE_TEST_DATABASE_POSTGRES16_CONNECTION_STRING` at a Postgres 16 server. CI provides Postgres as a service container and runs both.)
 6. Run lint with `yarn lint:all`
 
 **`jwa` resolutions:** `jws` v3 depends on `jwa` 1.x and `jws` v4 on `jwa` 2.x, so root `package.json` pins both majors separately. Replacing them with one version would break one of those stacks unless upstream upgrades.

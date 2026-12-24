@@ -8,7 +8,7 @@ import { test, expect, Page } from '@playwright/test';
  * (app-config.yaml), so the browser can exercise visitor, contributor, and
  * admin flows. What guest-only auth cannot cover here - that non-admins are
  * denied admin actions - is covered by the backend persona contract tests
- * (plugins/roadmap-backend/src/routes/personaContract.test.ts).
+ * (plugins/roadmap-backend/src/integration/personaContract.test.ts).
  */
 
 async function suggestFeature(page: Page, title: string, description: string) {
