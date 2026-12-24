@@ -1,5 +1,38 @@
 # @rothenbergt/backstage-plugin-roadmap-backend
 
+## 2.1.0
+
+### Minor Changes
+
+- daa5c40: Upgraded to Backstage 1.58.0. Upgrade your Backstage app to 1.58 before taking this release. There are no changes to the plugin's API, config or database schema.
+
+  Still on Backstage 1.57? Stay on the previous line: `@rothenbergt/backstage-plugin-roadmap@~3.0.0`, `@rothenbergt/backstage-plugin-roadmap-backend@~2.0.0`, `@rothenbergt/backstage-plugin-roadmap-common@~1.3.0` and `@rothenbergt/backstage-plugin-search-backend-module-roadmap@~0.3.0`.
+
+  The backend, common and search packages now declare the Node.js versions they support in `engines` (`^24.15.0 || >=26.13.0`). The requirement is the same as before. The Backstage CLI now adds the field when a package is published.
+
+  All packages now carry `repository` metadata, so npm links back to the source.
+
+### Patch Changes
+
+- caede52: Fixes from a round of live testing.
+
+  - The keyboard keeps working after an admin changes a feature's status
+  - The board, the details drawer and the home page widget stay on screen when a refresh in the background fails, and they catch up when you come back from another page
+  - A double click on Post Comment posts one comment
+  - Pasting more than fits into a comment keeps the part that fits
+  - The Status control shows the right value for a feature in a hidden column
+  - Moving the caret back into a finished mention no longer opens the suggestions
+  - Deleting a feature no longer reports an error about loading it
+  - On touch screens, tapping the edge of a card no longer moves it
+  - Tables, lists and code blocks in descriptions and comments no longer leave big gaps or run off the side
+  - The drawer fits on phone screens and long words wrap on the search page
+  - Descriptions are limited to 5,000 characters
+  - Comments made in the same second are listed newest first
+
+- daa5c40: Moved `@types/express` to `dependencies`, because the package's public types import `express`.
+- Updated dependencies [daa5c40]
+  - @rothenbergt/backstage-plugin-roadmap-common@1.4.0
+
 ## 2.0.0
 
 ### Major Changes
